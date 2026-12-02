@@ -83,8 +83,13 @@ type DesktopWallpaperProps = React.ComponentProps<typeof Wallpaper>;
 function DesktopWallpaper({ className, ...props }: DesktopWallpaperProps) {
   return (
     <>
-      {/* Wallpaper Backdrop (e.g., fallback while it loads) */}
-      <div className={cn("z-backdrop bg-secondary", className)} />
+      <div
+        aria-hidden="true"
+        className={cn(
+          "z-backdrop bg-secondary bg-[url(/vibrant-wallpaper-light.webp)] bg-size-[100%_100%] bg-no-repeat dark:bg-[url(/vibrant-wallpaper-dark.webp)]",
+          className,
+        )}
+      />
       <Wallpaper className={cn("z-wallpaper", className)} {...props} />
     </>
   );
