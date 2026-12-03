@@ -69,11 +69,7 @@ export function Desktop({ className, children, ...props }: DesktopProps) {
         </TaskbarSection>
         <TaskbarDivider />
         <TaskbarSection className="h-full" align="end">
-          <ThemeMenu
-            variant="ghost"
-            className="hidden md:inline-flex"
-            data-wallpaper-ripple-origin=""
-          />
+          <ThemeMenu variant="ghost" className="hidden md:inline-flex" />
           <ApplicationSidebarTrigger variant="ghost" />
           <TaskbarClock className="hidden px-2 py-1 text-xs md:flex" />
         </TaskbarSection>

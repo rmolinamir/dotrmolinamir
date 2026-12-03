@@ -39,7 +39,6 @@ type ThemeProviderProps = {
   children: React.ReactNode;
   defaultTheme?: Theme;
   storageKey?: string;
-  animateTheme?: boolean;
   themeChangeCooldownMs?: number;
 };
 
@@ -47,7 +46,6 @@ export function ThemeProvider({
   children,
   defaultTheme,
   storageKey = DEFAULT_THEME_STORAGE_KEY,
-  animateTheme = true,
   themeChangeCooldownMs = 0,
   ...props
 }: ThemeProviderProps) {
@@ -87,11 +85,7 @@ export function ThemeProvider({
 
     if (previousDocumentTheme === newDocumentTheme) return;
 
-    if (animateTheme) {
-      safeViewTransition(() => updateDocumentTheme(newDocumentTheme));
-    } else {
-      updateDocumentTheme(newDocumentTheme);
-    }
+    safeViewTransition(() => updateDocumentTheme(newDocumentTheme));
   }
 
   const value = {
@@ -205,7 +199,12 @@ function getSystemTheme() {
 }
 
 function safeViewTransition(callback: ViewTransitionUpdateCallback) {
-  if (!document.startViewTransition) return callback();
+  if (
+    !document.startViewTransition ||
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+    return callback();
+  }
   return document.startViewTransition(callback);
 }
 

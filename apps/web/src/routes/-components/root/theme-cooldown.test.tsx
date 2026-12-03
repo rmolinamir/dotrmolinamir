@@ -30,7 +30,6 @@ it("applies the first selection immediately and only the latest selection after 
   vi.useFakeTimers();
   render(
     <ThemeProvider
-      animateTheme={false}
       defaultTheme="light"
       storageKey={storageKey}
       themeChangeCooldownMs={150}

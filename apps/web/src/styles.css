@@ -21,31 +21,8 @@ code {
   --z-wallpaper: -1;
   --z-formatting: 100;
   --z-taskbar: 10000;
-  --z-wallpaper-ripple: 10001;
   --z-power: 10100;
   --z-progress: 10200;
-}
-
-.wallpaper-ripple {
-  z-index: var(--z-wallpaper-ripple);
-  box-shadow: 0 0 0 1px oklch(0 0 0 / 0.7);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .wallpaper-ripple[data-active] {
-    animation: wallpaper-ripple 260ms ease-out;
-  }
-}
-
-@keyframes wallpaper-ripple {
-  from {
-    opacity: 0.9;
-    transform: translate(-50%, -50%) scale(0.2);
-  }
-  to {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(1);
-  }
 }
 
 @theme inline {
