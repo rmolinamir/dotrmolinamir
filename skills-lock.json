@@ -7,11 +7,39 @@
       "source": "github/gh-stack",
       "sourceType": "github"
     },
+    "react-router": {
+      "commit": "3a96a5b1f5212c3fa6f4ccac7d8054199f38c97f",
+      "computedHash": "f4db2ec87b86dd83ea5c8922d5d1b566f5d68627b49e7dec77d2d5d5f822cb24",
+      "skillPath": "packages/react-router/skills/react-router/SKILL.md",
+      "source": "TanStack/router",
+      "sourceType": "github"
+    },
     "react-start": {
       "commit": "3a96a5b1f5212c3fa6f4ccac7d8054199f38c97f",
       "computedHash": "757c0b3d44f3ab6d5f7c7e3143d4ed9ad2b478efbb587d2d9225518f530af8d5",
       "skillPath": "packages/react-start/skills/react-start/SKILL.md",
       "source": "TanStack/router",
+      "sourceType": "github"
+    },
+    "router-core": {
+      "commit": "3a96a5b1f5212c3fa6f4ccac7d8054199f38c97f",
+      "computedHash": "a9a78c45ef9496170e11141897cf06fa3932d68a49ce1da9abf750a22066758c",
+      "skillPath": "packages/router-core/skills/router-core/SKILL.md",
+      "source": "TanStack/router",
+      "sourceType": "github"
+    },
+    "router-query": {
+      "commit": "3a96a5b1f5212c3fa6f4ccac7d8054199f38c97f",
+      "computedHash": "b02168c6d8af487b6e0965401514de4c09ee08e829b5329fb998d3538f374cf6",
+      "skillPath": "packages/react-router/skills/compositions/router-query/SKILL.md",
+      "source": "TanStack/router",
+      "sourceType": "github"
+    },
+    "shaders": {
+      "commit": "a5a5a33ea70d42497e746e48f640ca5fd34d845b",
+      "computedHash": "3724d560a154d8c5087a2ac1476b6c951e5d8c342f6d9ac551a2de3ffd52e3ea",
+      "skillPath": "skills/shaders/SKILL.md",
+      "source": "shader-effects-inc/shaders",
       "sourceType": "github"
     },
     "start-core": {
