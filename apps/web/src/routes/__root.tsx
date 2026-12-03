@@ -17,6 +17,7 @@ import {
   SITE_THEME_COLOR_LIGHT,
   SITE_TITLE,
 } from "@/lib/socials/constants";
+import { readThemePreference } from "@/lib/theme-preference";
 import appCss from "../styles.css?url";
 import { BSODScreen } from "./-components/bsod/bsod";
 import { RootLayout } from "./-components/root/root-layout";
@@ -160,6 +161,8 @@ export const Route = createRootRoute({
       },
     ],
   }),
+  headers: () => ({ "Cache-Control": "private, no-store" }),
+  loader: () => readThemePreference(),
   notFoundComponent: BSODScreen,
   shellComponent: RouteShellComponent,
 });
@@ -173,14 +176,20 @@ function RouteComponent() {
 }
 
 function RouteShellComponent({ children }: { children: React.ReactNode }) {
+  const theme = Route.useLoaderData() ?? undefined;
+
   return (
-    <html lang="en">
+    <html
+      lang="en"
+      className={theme === "system" ? undefined : theme}
+      data-initial-theme={theme ?? "system"}
+    >
       <head>
         <HeadContent />
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
       </head>
       <body className="bg-background relative">
-        <RootProviders>{children}</RootProviders>
+        <RootProviders initialTheme={theme}>{children}</RootProviders>
         <TanStackDevtools
           config={{
             position: "bottom-right",
