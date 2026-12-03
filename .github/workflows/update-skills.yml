@@ -21,14 +21,13 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
+      - name: Setup
+        uses: ./tooling/github/setup
 
       - name: Update project skills and lockfile
         env:
           DISABLE_TELEMETRY: "1"
-        run: npm exec --yes --package=skills@1.10.0 -- skills update --project --yes
+        run: pnpm exec skills update --project --yes
 
       - name: Open skill update PR
         uses: peter-evans/create-pull-request@v8.1.3
