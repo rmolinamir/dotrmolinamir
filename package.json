@@ -21,6 +21,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "~2.6.6",
+    "skills": "1.10.0",
     "turbo": "~2.11.10"
   }
 }
