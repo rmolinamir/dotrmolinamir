@@ -28,12 +28,7 @@ export function Wallpaper() {
     previousTheme.current = theme;
 
     const ring = ripple.current;
-    if (
-      !ring?.animate ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      return;
-    }
+    if (!ring) return;
 
     const desktop = ring.closest("main");
     if (!desktop) return;
@@ -50,16 +45,7 @@ export function Wallpaper() {
       : bounds.height - 24;
     ring.style.left = `${x}px`;
     ring.style.top = `${y}px`;
-
-    const animation = ring.animate(
-      [
-        { opacity: 0.8, transform: "translate(-50%, -50%) scale(0.2)" },
-        { opacity: 0, transform: "translate(-50%, -50%) scale(1)" },
-      ],
-      { duration: 260, easing: "ease-out" },
-    );
-
-    return () => animation.cancel();
+    ring.dataset.active = "";
   }, [theme]);
 
   return (
@@ -89,9 +75,10 @@ export function Wallpaper() {
         </CRTScreen>
       </Shader>
       <div
+        key={theme}
         ref={ripple}
         aria-hidden="true"
-        className="z-wallpaper border-foreground pointer-events-none absolute size-28 rounded-full border-2 opacity-0"
+        className="wallpaper-ripple pointer-events-none absolute size-28 rounded-full border-2 border-white opacity-0"
       />
     </>
   );
