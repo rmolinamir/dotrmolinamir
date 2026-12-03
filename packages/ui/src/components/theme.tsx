@@ -161,7 +161,12 @@ function getSystemTheme() {
 }
 
 function safeViewTransition(callback: ViewTransitionUpdateCallback) {
-  if (!document.startViewTransition) return callback();
+  if (
+    !document.startViewTransition ||
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+    return callback();
+  }
   return document.startViewTransition(callback);
 }
 

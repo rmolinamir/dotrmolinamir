@@ -1,6 +1,4 @@
-import { DarkThemeOnly, LightThemeOnly } from "@acme/ui/components/theme";
-import { ClientOnly } from "@tanstack/react-router";
-import type React from "react";
+import { useTheme } from "@acme/ui/components/theme";
 import {
   CRTScreen,
   FlowField,
@@ -14,16 +12,21 @@ import { useSystem } from "../system/system-provider";
 const LIGHT_WALLPAPER = "/vibrant-wallpaper-light.webp";
 const DARK_WALLPAPER = "/vibrant-wallpaper-dark.webp";
 
-type WallpaperProps = React.ComponentProps<typeof Shader>;
+const WALLPAPERS = { dark: DARK_WALLPAPER, light: LIGHT_WALLPAPER };
 
-export function Wallpaper(props: WallpaperProps) {
+export function Wallpaper() {
+  const { theme } = useTheme();
   const { viewportAspect } = useSystem();
   const vignetteRadius =
     0.33 * Math.min(1.4, Math.max(1, viewportAspect / (16 / 9)));
 
   return (
-    <ClientOnly>
-      <Shader aria-hidden="true" {...props}>
+    <>
+      <div
+        aria-hidden="true"
+        className="z-backdrop bg-background absolute inset-0 bg-[url(/vibrant-wallpaper-light.webp)] bg-size-[100%_100%] bg-no-repeat dark:bg-[url(/vibrant-wallpaper-dark.webp)]"
+      />
+      <Shader aria-hidden="true" className="z-wallpaper absolute inset-0">
         <CRTScreen
           pixelSize={140}
           colorShift={1.2}
@@ -37,17 +40,12 @@ export function Wallpaper(props: WallpaperProps) {
           <Glitch intensity={0.1} speed={0.5}>
             <Liquify intensity={0.8} radius={1.5} edges="mirror">
               <FlowField strength={0.4} detail={1.2} speed={0.1} edges="mirror">
-                <LightThemeOnly>
-                  <ImageTexture url={LIGHT_WALLPAPER} />
-                </LightThemeOnly>
-                <DarkThemeOnly>
-                  <ImageTexture url={DARK_WALLPAPER} />
-                </DarkThemeOnly>
+                <ImageTexture url={WALLPAPERS[theme]} />
               </FlowField>
             </Liquify>
           </Glitch>
         </CRTScreen>
       </Shader>
-    </ClientOnly>
+    </>
   );
 }
