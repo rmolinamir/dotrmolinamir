@@ -11,7 +11,7 @@ export function ClientRootProviders({ children }: RootLayoutProps) {
   return (
     <ClientOnly>
       <SystemProvider>
-        <ThemeProvider themeChangeCooldownMs={150}>{children}</ThemeProvider>
+        <ThemeProvider>{children}</ThemeProvider>
       </SystemProvider>
     </ClientOnly>
   );

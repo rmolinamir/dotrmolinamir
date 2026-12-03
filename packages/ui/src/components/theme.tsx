@@ -4,7 +4,6 @@ import React, {
   useContext,
   useEffect,
   useMemo,
-  useRef,
   useState,
 } from "react";
 import { Button } from "./button";
@@ -39,14 +38,12 @@ type ThemeProviderProps = {
   children: React.ReactNode;
   defaultTheme?: Theme;
   storageKey?: string;
-  themeChangeCooldownMs?: number;
 };
 
 export function ThemeProvider({
   children,
   defaultTheme,
   storageKey = DEFAULT_THEME_STORAGE_KEY,
-  themeChangeCooldownMs = 0,
   ...props
 }: ThemeProviderProps) {
   const [theme, setTheme] = useState<Theme>(
@@ -54,10 +51,6 @@ export function ThemeProvider({
       (localStorage.getItem(storageKey) as Theme) ||
       defaultTheme ||
       getSystemTheme(),
-  );
-  const appliedTheme = useRef(theme);
-  const themeChangeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
-    undefined,
   );
 
   const initializeTheme = React.useEffectEvent(() => {
@@ -68,47 +61,18 @@ export function ThemeProvider({
     initializeTheme();
   }, []);
 
-  useEffect(() => {
-    return () => clearTimeout(themeChangeTimer.current);
-  }, []);
-
-  function applyTheme(newTheme: Theme) {
-    const previousTheme = appliedTheme.current;
-    if (newTheme === previousTheme) return;
-
-    localStorage.setItem(storageKey, newTheme);
-    appliedTheme.current = newTheme;
-    setTheme(newTheme);
-
-    const previousDocumentTheme = toDocumentTheme(previousTheme);
-    const newDocumentTheme = toDocumentTheme(newTheme);
-
-    if (previousDocumentTheme === newDocumentTheme) return;
-
-    safeViewTransition(() => updateDocumentTheme(newDocumentTheme));
-  }
-
   const value = {
     setTheme: (newTheme: Theme) => {
-      if (!themeChangeCooldownMs) {
-        applyTheme(newTheme);
-        return;
-      }
+      if (newTheme === theme) return;
 
-      if (themeChangeTimer.current === undefined) {
-        if (newTheme === appliedTheme.current) return;
-        applyTheme(newTheme);
-        themeChangeTimer.current = setTimeout(() => {
-          themeChangeTimer.current = undefined;
-        }, themeChangeCooldownMs);
-        return;
-      }
+      localStorage.setItem(storageKey, newTheme);
+      setTheme(newTheme);
 
-      clearTimeout(themeChangeTimer.current);
-      themeChangeTimer.current = setTimeout(() => {
-        themeChangeTimer.current = undefined;
-        applyTheme(newTheme);
-      }, themeChangeCooldownMs);
+      const previousDocumentTheme = toDocumentTheme(theme);
+      const newDocumentTheme = toDocumentTheme(newTheme);
+
+      if (previousDocumentTheme !== newDocumentTheme)
+        safeViewTransition(() => updateDocumentTheme(newDocumentTheme));
     },
     theme,
   } satisfies ThemeContextValue;
