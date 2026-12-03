@@ -7,20 +7,18 @@
       "source": "github/gh-stack",
       "sourceType": "github"
     },
-    "tanstack-query": {
-      "commit": "b2fc14c974b2ca09b38de09c28237f240175205b",
-      "computedHash": "2cb366fb64924b69e3b4133e4c11e432931c1dc8a90143d075aae46b45dc8275",
-      "skillName": "tanstack-query-best-practices",
-      "skillPath": "skills/tanstack-query/SKILL.md",
-      "source": "DeckardGer/tanstack-agent-skills",
+    "react-start": {
+      "commit": "3a96a5b1f5212c3fa6f4ccac7d8054199f38c97f",
+      "computedHash": "757c0b3d44f3ab6d5f7c7e3143d4ed9ad2b478efbb587d2d9225518f530af8d5",
+      "skillPath": "packages/react-start/skills/react-start/SKILL.md",
+      "source": "TanStack/router",
       "sourceType": "github"
     },
-    "tanstack-start": {
-      "commit": "b2fc14c974b2ca09b38de09c28237f240175205b",
-      "computedHash": "80001912a8b157d194826bc1c4d226684e2dd8b2155860f3a5137852b2a6bdd9",
-      "skillName": "tanstack-start-best-practices",
-      "skillPath": "skills/tanstack-start/SKILL.md",
-      "source": "DeckardGer/tanstack-agent-skills",
+    "start-core": {
+      "commit": "3a96a5b1f5212c3fa6f4ccac7d8054199f38c97f",
+      "computedHash": "07a97186cd2e03dfea5a10b64d284b18fc4322c3b6b61174d4a5cb95cb3a13d6",
+      "skillPath": "packages/start-client-core/skills/start-core/SKILL.md",
+      "source": "TanStack/router",
       "sourceType": "github"
     }
   },
