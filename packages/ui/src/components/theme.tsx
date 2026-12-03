@@ -32,8 +32,6 @@ const initialState: ThemeContextValue = {
 
 const ThemeContext = createContext<ThemeContextValue>(initialState);
 
-export const DEFAULT_THEME_STORAGE_KEY = "vite-ui-theme";
-
 type ThemeProviderProps = {
   children: React.ReactNode;
   defaultTheme?: Theme;
@@ -43,7 +41,7 @@ type ThemeProviderProps = {
 export function ThemeProvider({
   children,
   defaultTheme,
-  storageKey = DEFAULT_THEME_STORAGE_KEY,
+  storageKey = "vite-ui-theme",
   ...props
 }: ThemeProviderProps) {
   const [theme, setTheme] = useState<Theme>(

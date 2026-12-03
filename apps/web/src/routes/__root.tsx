@@ -1,4 +1,3 @@
-import { DEFAULT_THEME_STORAGE_KEY } from "@acme/ui/components/theme";
 import { TanStackDevtools } from "@tanstack/react-devtools";
 import {
   createRootRoute,
@@ -175,18 +174,8 @@ function RouteComponent() {
 
 function RouteShellComponent({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en">
       <head>
-        <script>{`
-          (() => {
-            let theme;
-            try { theme = localStorage.getItem(${JSON.stringify(DEFAULT_THEME_STORAGE_KEY)}); } catch {}
-            if (theme !== "light" && theme !== "dark") {
-              theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-            }
-            document.documentElement.classList.add(theme);
-          })();
-        `}</script>
         <HeadContent />
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
       </head>
