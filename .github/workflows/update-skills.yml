@@ -1,0 +1,43 @@
+name: Update agent skills
+
+on:
+  schedule:
+    - cron: "30 14 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: update-agent-skills
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Update project skills and lockfile
+        env:
+          DISABLE_TELEMETRY: "1"
+        run: npm exec --yes --package=skills@1.10.0 -- skills update --project --yes
+
+      - name: Open skill update PR
+        uses: peter-evans/create-pull-request@v8.1.3
+        with:
+          branch: automation/update-agent-skills
+          delete-branch: true
+          add-paths: |
+            .agents/skills
+            skills-lock.json
+          commit-message: Update project agent skills
+          title: Update project agent skills
+          body: Weekly update of the skills tracked in `skills-lock.json`.
