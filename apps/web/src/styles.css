@@ -11,6 +11,14 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+html[data-initial-theme="system"]:not(.light, .dark) {
+  color-scheme: light dark;
+}
+
+html[data-initial-theme="system"]:not(.light, .dark) > body {
+  background-color: Canvas;
+}
+
 code {
   font-family:
     source-code-pro, Menlo, Monaco, Consolas, "Courier New", monospace;
