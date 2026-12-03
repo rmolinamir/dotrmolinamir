@@ -39,37 +39,31 @@ code {
     opacity: 0;
     transform: scaleY(0.04) scaleX(0.98);
     filter: brightness(0) drop-shadow(0 0 0 transparent);
-    background-color: var(--secondary-foreground);
   }
   16% {
     opacity: 1;
     transform: scaleY(0.035) scaleX(1.04);
-    filter: brightness(2.6) drop-shadow(0 0 38px var(--secondary));
-    background-color: var(--secondary-foreground);
+    filter: brightness(2.6) drop-shadow(0 0 38px oklch(0.85 0 0 / 0.45));
   }
   34% {
     opacity: 1;
     transform: scaleY(0.18) scaleX(1.02);
-    filter: brightness(1.9) drop-shadow(0 0 26px var(--secondary));
-    background-color: var(--secondary);
+    filter: brightness(1.9) drop-shadow(0 0 26px oklch(0.85 0 0 / 0.45));
   }
   56% {
     opacity: 1;
     transform: scaleY(1.06) scaleX(1.01);
-    filter: brightness(1.7) drop-shadow(0 0 22px var(--secondary));
-    background-color: var(--secondary);
+    filter: brightness(1.7) drop-shadow(0 0 22px oklch(0.85 0 0 / 0.45));
   }
   74% {
     opacity: 1;
     transform: scaleY(1) scaleX(1);
     filter: brightness(1.05) blur(0) drop-shadow(0 0 0 transparent);
-    background-color: var(--secondary-foreground);
   }
   100% {
     opacity: 1;
     transform: scaleY(1) scaleX(1);
     filter: brightness(1) blur(0) drop-shadow(0 0 0 transparent);
-    background-color: var(--secondary-foreground);
   }
 }
 

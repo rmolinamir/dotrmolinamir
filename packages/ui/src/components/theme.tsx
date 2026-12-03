@@ -4,6 +4,7 @@ import React, {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import { Button } from "./button";
@@ -32,16 +33,22 @@ const initialState: ThemeContextValue = {
 
 const ThemeContext = createContext<ThemeContextValue>(initialState);
 
+export const DEFAULT_THEME_STORAGE_KEY = "vite-ui-theme";
+
 type ThemeProviderProps = {
   children: React.ReactNode;
   defaultTheme?: Theme;
   storageKey?: string;
+  animateTheme?: boolean;
+  themeChangeCooldownMs?: number;
 };
 
 export function ThemeProvider({
   children,
   defaultTheme,
-  storageKey = "vite-ui-theme",
+  storageKey = DEFAULT_THEME_STORAGE_KEY,
+  animateTheme = true,
+  themeChangeCooldownMs = 0,
   ...props
 }: ThemeProviderProps) {
   const [theme, setTheme] = useState<Theme>(
@@ -49,6 +56,10 @@ export function ThemeProvider({
       (localStorage.getItem(storageKey) as Theme) ||
       defaultTheme ||
       getSystemTheme(),
+  );
+  const appliedTheme = useRef(theme);
+  const themeChangeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined,
   );
 
   const initializeTheme = React.useEffectEvent(() => {
@@ -59,18 +70,51 @@ export function ThemeProvider({
     initializeTheme();
   }, []);
 
+  useEffect(() => {
+    return () => clearTimeout(themeChangeTimer.current);
+  }, []);
+
+  function applyTheme(newTheme: Theme) {
+    const previousTheme = appliedTheme.current;
+    if (newTheme === previousTheme) return;
+
+    localStorage.setItem(storageKey, newTheme);
+    appliedTheme.current = newTheme;
+    setTheme(newTheme);
+
+    const previousDocumentTheme = toDocumentTheme(previousTheme);
+    const newDocumentTheme = toDocumentTheme(newTheme);
+
+    if (previousDocumentTheme === newDocumentTheme) return;
+
+    if (animateTheme) {
+      safeViewTransition(() => updateDocumentTheme(newDocumentTheme));
+    } else {
+      updateDocumentTheme(newDocumentTheme);
+    }
+  }
+
   const value = {
     setTheme: (newTheme: Theme) => {
-      if (newTheme === theme) return;
+      if (!themeChangeCooldownMs) {
+        applyTheme(newTheme);
+        return;
+      }
 
-      localStorage.setItem(storageKey, newTheme);
-      setTheme(newTheme);
+      if (themeChangeTimer.current === undefined) {
+        if (newTheme === appliedTheme.current) return;
+        applyTheme(newTheme);
+        themeChangeTimer.current = setTimeout(() => {
+          themeChangeTimer.current = undefined;
+        }, themeChangeCooldownMs);
+        return;
+      }
 
-      const previousDocumentTheme = toDocumentTheme(theme);
-      const newDocumentTheme = toDocumentTheme(newTheme);
-
-      if (previousDocumentTheme !== newDocumentTheme)
-        safeViewTransition(() => updateDocumentTheme(newDocumentTheme));
+      clearTimeout(themeChangeTimer.current);
+      themeChangeTimer.current = setTimeout(() => {
+        themeChangeTimer.current = undefined;
+        applyTheme(newTheme);
+      }, themeChangeCooldownMs);
     },
     theme,
   } satisfies ThemeContextValue;

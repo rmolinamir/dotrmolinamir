@@ -33,7 +33,7 @@ export function Desktop({ className, children, ...props }: DesktopProps) {
       className={cn("relative flex flex-1 flex-col overflow-hidden", className)}
       {...props}
     >
-      <DesktopWallpaper className="absolute h-full w-full" />
+      <Wallpaper />
 
       <ApplicationProgressBar className="z-progress absolute top-0 left-0" />
 
@@ -69,29 +69,16 @@ export function Desktop({ className, children, ...props }: DesktopProps) {
         </TaskbarSection>
         <TaskbarDivider />
         <TaskbarSection className="h-full" align="end">
-          <ThemeMenu variant="ghost" className="hidden md:inline-flex" />
+          <ThemeMenu
+            variant="ghost"
+            className="hidden md:inline-flex"
+            data-wallpaper-ripple-origin=""
+          />
           <ApplicationSidebarTrigger variant="ghost" />
           <TaskbarClock className="hidden px-2 py-1 text-xs md:flex" />
         </TaskbarSection>
       </Taskbar>
     </main>
-  );
-}
-
-type DesktopWallpaperProps = React.ComponentProps<typeof Wallpaper>;
-
-function DesktopWallpaper({ className, ...props }: DesktopWallpaperProps) {
-  return (
-    <>
-      <div
-        aria-hidden="true"
-        className={cn(
-          "z-backdrop bg-secondary bg-[url(/vibrant-wallpaper-light.webp)] bg-size-[100%_100%] bg-no-repeat dark:bg-[url(/vibrant-wallpaper-dark.webp)]",
-          className,
-        )}
-      />
-      <Wallpaper className={cn("z-wallpaper", className)} {...props} />
-    </>
   );
 }
 
