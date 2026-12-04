@@ -33,7 +33,7 @@ export function Desktop({ className, children, ...props }: DesktopProps) {
       className={cn("relative flex flex-1 flex-col overflow-hidden", className)}
       {...props}
     >
-      <DesktopWallpaper className="absolute h-full w-full" />
+      <Wallpaper />
 
       <ApplicationProgressBar className="z-progress absolute top-0 left-0" />
 
@@ -75,18 +75,6 @@ export function Desktop({ className, children, ...props }: DesktopProps) {
         </TaskbarSection>
       </Taskbar>
     </main>
-  );
-}
-
-type DesktopWallpaperProps = React.ComponentProps<typeof Wallpaper>;
-
-function DesktopWallpaper({ className, ...props }: DesktopWallpaperProps) {
-  return (
-    <>
-      {/* Wallpaper Backdrop (e.g., fallback while it loads) */}
-      <div className={cn("z-backdrop bg-secondary", className)} />
-      <Wallpaper className={cn("z-wallpaper", className)} {...props} />
-    </>
   );
 }
 

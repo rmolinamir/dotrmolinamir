@@ -18,7 +18,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
 
 type DocumentTheme = "dark" | "light";
 
-type Theme = DocumentTheme | "system";
+export type Theme = DocumentTheme | "system";
 
 type ThemeContextValue = {
   theme: Theme;
@@ -35,24 +35,31 @@ const ThemeContext = createContext<ThemeContextValue>(initialState);
 type ThemeProviderProps = {
   children: React.ReactNode;
   defaultTheme?: Theme;
+  initialTheme?: Theme;
+  onThemeChange?: (theme: Theme) => void;
   storageKey?: string;
 };
 
 export function ThemeProvider({
   children,
   defaultTheme,
+  initialTheme,
+  onThemeChange,
   storageKey = "vite-ui-theme",
   ...props
 }: ThemeProviderProps) {
-  const [theme, setTheme] = useState<Theme>(
-    () =>
-      (localStorage.getItem(storageKey) as Theme) ||
-      defaultTheme ||
-      getSystemTheme(),
-  );
+  const [theme, setTheme] = useState<Theme>(() => {
+    if (initialTheme) return initialTheme;
+    const saved = localStorage.getItem(storageKey);
+    if (saved === "light" || saved === "dark" || saved === "system") {
+      return saved;
+    }
+    return defaultTheme ?? getSystemTheme();
+  });
 
   const initializeTheme = React.useEffectEvent(() => {
     updateDocumentTheme(toDocumentTheme(theme));
+    if (initialTheme === undefined) onThemeChange?.(theme);
   });
 
   useEffect(() => {
@@ -63,7 +70,11 @@ export function ThemeProvider({
     setTheme: (newTheme: Theme) => {
       if (newTheme === theme) return;
 
-      localStorage.setItem(storageKey, newTheme);
+      if (onThemeChange) {
+        onThemeChange(newTheme);
+      } else {
+        localStorage.setItem(storageKey, newTheme);
+      }
       setTheme(newTheme);
 
       const previousDocumentTheme = toDocumentTheme(theme);
@@ -161,7 +172,12 @@ function getSystemTheme() {
 }
 
 function safeViewTransition(callback: ViewTransitionUpdateCallback) {
-  if (!document.startViewTransition) return callback();
+  if (
+    !document.startViewTransition ||
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+    return callback();
+  }
   return document.startViewTransition(callback);
 }
 
