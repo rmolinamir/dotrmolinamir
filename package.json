@@ -20,8 +20,8 @@
     "typecheck": "turbo run typecheck"
   },
   "devDependencies": {
-    "@biomejs/biome": "~2.6.6",
+    "@biomejs/biome": "~2.6.9",
     "skills": "1.10.0",
-    "turbo": "~2.11.10"
+    "turbo": "~2.11.13"
   }
 }
