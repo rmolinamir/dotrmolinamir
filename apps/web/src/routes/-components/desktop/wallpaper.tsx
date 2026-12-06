@@ -24,7 +24,7 @@ export function Wallpaper() {
     <>
       <div
         aria-hidden="true"
-        className="z-backdrop bg-background absolute inset-0 bg-[url(/vibrant-wallpaper-light.webp)] bg-size-[100%_100%] bg-no-repeat dark:bg-[url(/vibrant-wallpaper-dark.webp)]"
+        className="z-backdrop bg-background absolute inset-0 bg-[url(/vibrant-wallpaper-light.webp)] bg-cover bg-center bg-no-repeat dark:bg-[url(/vibrant-wallpaper-dark.webp)]"
       />
       <Shader aria-hidden="true" className="z-wallpaper absolute inset-0">
         <CRTScreen
