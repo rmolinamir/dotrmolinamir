@@ -28,9 +28,9 @@ const GLITCH_INTENSITY = 0.1;
 // frame — the intro only ramps the deformation.
 const INTRO_DURATION_MS = 16000;
 
-// The CSS fallback stays the visible wallpaper until the shader has
-// drawn a frame and its own copy of the current image has had time to
-// decode and commit; only then does the canvas fade in over it.
+// At startup the CSS fallback stays the visible wallpaper until the
+// shader has drawn a frame and its own copy of the image has had time
+// to decode and commit; only then does the canvas fade in over it.
 const REVEAL_DELAY_MS = 150;
 
 function clamp01(value: number) {
@@ -75,16 +75,18 @@ export function Wallpaper() {
   const { viewportAspect } = useSystem();
   const [shaderReady, setShaderReady] = useState(false);
   const [decodedUrl, setDecodedUrl] = useState<string | null>(null);
-  const [revealedUrl, setRevealedUrl] = useState<string | null>(null);
+  const [revealed, setRevealed] = useState(false);
 
   const wallpaper = WALLPAPERS[theme];
-  const settled = revealedUrl === wallpaper;
 
-  // Track when the current wallpaper URL has decoded. The shader fetches
+  // Track when the startup wallpaper URL has decoded. The shader fetches
   // and decodes its own copy of the image, and until that lands its
-  // canvas can show placeholder or stale frames — the CSS fallback below
-  // stays the visible layer in the meantime.
+  // canvas can show placeholder frames — the CSS fallback below stays
+  // the visible layer in the meantime. Only the first reveal needs this;
+  // later URL changes are handled by the engine, which holds the old
+  // image in its texture until the new one decodes and commits.
   useEffect(() => {
+    if (revealed) return;
     let cancelled = false;
     const image = new Image();
     image.src = wallpaper;
@@ -99,27 +101,30 @@ export function Wallpaper() {
     return () => {
       cancelled = true;
     };
-  }, [wallpaper]);
+  }, [revealed, wallpaper]);
 
   // Once the shader runs and the image has decoded, give the shader's
-  // own copy a beat to commit, then fade the canvas in over the fallback.
+  // own copy a beat to commit, then fade the canvas in over the fallback
+  // — for good. The reveal is one-time so theme swaps never flash the
+  // plain fallback or pause the live wallpaper.
   useEffect(() => {
-    if (!shaderReady || decodedUrl !== wallpaper) return;
+    if (revealed || !shaderReady || decodedUrl !== wallpaper) return;
     const timeout = window.setTimeout(() => {
-      setRevealedUrl(wallpaper);
+      setRevealed(true);
     }, REVEAL_DELAY_MS);
     return () => window.clearTimeout(timeout);
-  }, [shaderReady, decodedUrl, wallpaper]);
+  }, [revealed, shaderReady, decodedUrl, wallpaper]);
 
-  const t = useIntroProgress(settled);
+  const t = useIntroProgress(revealed);
   const warp = easeInOutCubic(t);
   const vignetteRadius =
     0.33 * Math.min(1.4, Math.max(1, viewportAspect / (16 / 9)));
 
   return (
     <>
-      {/* The wallpaper's face whenever the canvas is hidden: at startup,
-          on WebGPU-less browsers, and while a new theme's image decodes. */}
+      {/* The wallpaper's face while the canvas is hidden: at startup and
+          on WebGPU-less browsers. Theme swaps keep the canvas visible —
+          the engine holds the old image until the new one commits. */}
       <div
         aria-hidden="true"
         className="z-backdrop bg-background absolute inset-0 bg-[url(/vibrant-wallpaper-light.webp)] bg-cover bg-center bg-no-repeat dark:bg-[url(/vibrant-wallpaper-dark.webp)]"
@@ -128,7 +133,7 @@ export function Wallpaper() {
         aria-hidden="true"
         className={cn(
           "z-wallpaper absolute inset-0 transition-opacity duration-300",
-          settled ? "opacity-100" : "opacity-0",
+          revealed ? "opacity-100" : "opacity-0",
         )}
         onReady={() => setShaderReady(true)}
       >
