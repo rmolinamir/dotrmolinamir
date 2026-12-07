@@ -25,9 +25,15 @@ const GLITCH_INTENSITY = 0.1;
 // One-shot intro: the wallpaper holds still as the fallback image, then
 // deforms into its final look. Slow start and landing keep both ends of
 // the transition invisible.
-const INTRO_DURATION_MS = 8000;
+const INTRO_DURATION_MS = 16000;
 // Fraction of the intro that passes before the CRT grade fades in.
 const CRT_INTRO_START = 0.5;
+// CRTScreen fades in through its opacity, but the fade starts from a
+// small floor instead of 0: crossing 0 → nonzero rebuilds the shader
+// composition mid-intro, which shows as a flicker right when the CRT
+// kicks in. A 2% grade is imperceptible, so the fade is a plain
+// uniform ramp with no structural swap at onset.
+const CRT_OPACITY_FLOOR = 0.02;
 
 // The CSS fallback stays the visible wallpaper until the shader has
 // drawn a frame and its own copy of the current image has had time to
@@ -115,9 +121,16 @@ export function Wallpaper() {
 
   const t = useIntroProgress(settled);
   const warp = easeInOutCubic(t);
-  const crt = easeInOutCubic(
-    clamp01((t - CRT_INTRO_START) / (1 - CRT_INTRO_START)),
-  );
+  // Reaches exactly 1 at the end so the engine can fuse the composition;
+  // see CRT_OPACITY_FLOOR above.
+  const crt =
+    t >= 1
+      ? 1
+      : CRT_OPACITY_FLOOR +
+        (1 - CRT_OPACITY_FLOOR) *
+          easeInOutCubic(
+            clamp01((t - CRT_INTRO_START) / (1 - CRT_INTRO_START)),
+          );
   const vignetteRadius =
     0.33 * Math.min(1.4, Math.max(1, viewportAspect / (16 / 9)));
 
