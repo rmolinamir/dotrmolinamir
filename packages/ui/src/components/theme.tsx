@@ -80,8 +80,12 @@ export function ThemeProvider({
       const previousDocumentTheme = toDocumentTheme(theme);
       const newDocumentTheme = toDocumentTheme(newTheme);
 
+      // Flip the document class directly. A ViewTransition replaces the
+      // page with pixel snapshots for the crossfade, and accelerated
+      // canvas content (the WebGPU wallpaper) can capture as black,
+      // flashing a black screen during the transition.
       if (previousDocumentTheme !== newDocumentTheme)
-        safeViewTransition(() => updateDocumentTheme(newDocumentTheme));
+        updateDocumentTheme(newDocumentTheme);
     },
     theme,
   } satisfies ThemeContextValue;
@@ -169,16 +173,6 @@ function getSystemTheme() {
   return window.matchMedia("(prefers-color-scheme: dark)").matches
     ? "dark"
     : "light";
-}
-
-function safeViewTransition(callback: ViewTransitionUpdateCallback) {
-  if (
-    !document.startViewTransition ||
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  ) {
-    return callback();
-  }
-  return document.startViewTransition(callback);
 }
 
 function toDocumentTheme(theme: Theme) {
