@@ -28,12 +28,15 @@ const GLITCH_INTENSITY = 0.1;
 const INTRO_DURATION_MS = 16000;
 // Fraction of the intro that passes before the CRT grade fades in.
 const CRT_INTRO_START = 0.5;
-// CRTScreen fades in through its opacity, but the fade starts from a
-// small floor instead of 0: crossing 0 → nonzero rebuilds the shader
-// composition mid-intro, which shows as a flicker right when the CRT
-// kicks in. A 2% grade is imperceptible, so the fade is a plain
-// uniform ramp with no structural swap at onset.
+// CRTScreen fades in through its opacity. The fade runs from a small
+// floor to a cap just under 1: crossing 0 → nonzero rebuilds the shader
+// composition at onset, and reaching exactly 1 hot-swaps to a fused
+// composition at the end — both show as a one-frame flicker. Staying
+// strictly between the boundaries keeps a single composition for the
+// page's lifetime; the 0.1% of ungraded image that bleeds through at
+// 0.999 is invisible.
 const CRT_OPACITY_FLOOR = 0.02;
+const CRT_OPACITY_MAX = 0.999;
 
 // The CSS fallback stays the visible wallpaper until the shader has
 // drawn a frame and its own copy of the current image has had time to
@@ -121,16 +124,12 @@ export function Wallpaper() {
 
   const t = useIntroProgress(settled);
   const warp = easeInOutCubic(t);
-  // Reaches exactly 1 at the end so the engine can fuse the composition;
-  // see CRT_OPACITY_FLOOR above.
   const crt =
-    t >= 1
-      ? 1
-      : CRT_OPACITY_FLOOR +
-        (1 - CRT_OPACITY_FLOOR) *
-          easeInOutCubic(
-            clamp01((t - CRT_INTRO_START) / (1 - CRT_INTRO_START)),
-          );
+    CRT_OPACITY_FLOOR +
+    (CRT_OPACITY_MAX - CRT_OPACITY_FLOOR) *
+      easeInOutCubic(
+        clamp01((t - CRT_INTRO_START) / (1 - CRT_INTRO_START)),
+      );
   const vignetteRadius =
     0.33 * Math.min(1.4, Math.max(1, viewportAspect / (16 / 9)));
 
