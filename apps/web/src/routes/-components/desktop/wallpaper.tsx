@@ -24,19 +24,9 @@ const GLITCH_INTENSITY = 0.1;
 
 // One-shot intro: the wallpaper holds still as the fallback image, then
 // deforms into its final look. Slow start and landing keep both ends of
-// the transition invisible.
+// the transition invisible. The CRT grade is constant from the first
+// frame — the intro only ramps the deformation.
 const INTRO_DURATION_MS = 16000;
-// Fraction of the intro that passes before the CRT grade fades in.
-const CRT_INTRO_START = 0.5;
-// CRTScreen fades in through its opacity. The fade runs from a small
-// floor to a cap just under 1: crossing 0 → nonzero rebuilds the shader
-// composition at onset, and reaching exactly 1 hot-swaps to a fused
-// composition at the end — both show as a one-frame flicker. Staying
-// strictly between the boundaries keeps a single composition for the
-// page's lifetime; the 0.1% of ungraded image that bleeds through at
-// 0.999 is invisible.
-const CRT_OPACITY_FLOOR = 0.02;
-const CRT_OPACITY_MAX = 0.999;
 
 // The CSS fallback stays the visible wallpaper until the shader has
 // drawn a frame and its own copy of the current image has had time to
@@ -54,9 +44,8 @@ function easeInOutCubic(t: number) {
 /**
  * Eased progress from 0 to 1 once `started` turns true. Stays at 0 until
  * then, resumes where it left off if interrupted, and never replays
- * after finishing — so the canvas can fade in over the identical CSS
- * fallback without a visible jump, then deform, without the deformation
- * restarting on theme switches.
+ * after finishing — so only the deformation animates in after the
+ * canvas is revealed, and it never restarts on theme switches.
  */
 function useIntroProgress(started: boolean) {
   const [progress, setProgress] = useState(0);
@@ -124,12 +113,6 @@ export function Wallpaper() {
 
   const t = useIntroProgress(settled);
   const warp = easeInOutCubic(t);
-  const crt =
-    CRT_OPACITY_FLOOR +
-    (CRT_OPACITY_MAX - CRT_OPACITY_FLOOR) *
-      easeInOutCubic(
-        clamp01((t - CRT_INTRO_START) / (1 - CRT_INTRO_START)),
-      );
   const vignetteRadius =
     0.33 * Math.min(1.4, Math.max(1, viewportAspect / (16 / 9)));
 
@@ -150,9 +133,7 @@ export function Wallpaper() {
         onReady={() => setShaderReady(true)}
       >
         {/* Flat stack: each effect applies to everything drawn before it.
-            Same result as the old nested tree, but CRTScreen needs to sit
-            on top as a sibling so its opacity crossfades against the
-            composed image below it. */}
+            Same result as the old nested tree, with fewer render passes. */}
         <ImageTexture objectFit="cover" url={wallpaper} />
         <FlowField
           detail={1.2}
@@ -170,7 +151,6 @@ export function Wallpaper() {
           brightness={1.11}
           colorShift={1.2}
           contrast={1.06}
-          opacity={crt}
           pixelSize={140}
           scanlineFrequency={220}
           scanlineIntensity={0.32}
