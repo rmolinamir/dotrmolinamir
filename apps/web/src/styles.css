@@ -46,32 +46,19 @@ code {
   0% {
     opacity: 0;
     transform: scaleY(0.04) scaleX(0.98);
-    filter: brightness(0) drop-shadow(0 0 0 transparent);
   }
   16% {
-    opacity: 1;
     transform: scaleY(0.035) scaleX(1.04);
-    filter: brightness(2.6) drop-shadow(0 0 38px var(--power-on-glow));
   }
   34% {
-    opacity: 1;
     transform: scaleY(0.18) scaleX(1.02);
-    filter: brightness(1.9) drop-shadow(0 0 26px var(--power-on-glow));
   }
   56% {
-    opacity: 1;
     transform: scaleY(1.06) scaleX(1.01);
-    filter: brightness(1.7) drop-shadow(0 0 22px var(--power-on-glow));
-  }
-  74% {
-    opacity: 1;
-    transform: scaleY(1) scaleX(1);
-    filter: brightness(1.05) blur(0) drop-shadow(0 0 0 transparent);
   }
   100% {
     opacity: 1;
     transform: scaleY(1) scaleX(1);
-    filter: brightness(1) blur(0) drop-shadow(0 0 0 transparent);
   }
 }
 
@@ -136,13 +123,12 @@ code {
   }
 
   .animate-power-on {
-    --power-on-glow: color-mix(
-      in oklch,
-      var(--muted-foreground) 45%,
-      transparent
-    );
     animation: tv-on 620ms ease-out forwards;
     transform-origin: center;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
   }
 
   .animate-power-off {

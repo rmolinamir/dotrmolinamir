@@ -468,6 +468,33 @@
         }
 
         let booted = false;
+        let runtimeReady = false;
+
+        function releaseMouse() {
+          if (document.pointerLockElement === canvas) {
+            document.exitPointerLock();
+          }
+        }
+
+        canvas.addEventListener("pointerdown", async (event) => {
+          if (!runtimeReady || event.pointerType !== "mouse" || event.button !== 0) {
+            return;
+          }
+
+          canvas.focus();
+          if (document.pointerLockElement === canvas) return;
+
+          try {
+            await canvas.requestPointerLock();
+          } catch {
+            setStatus("Mouse capture unavailable. Click to retry or aim with O/P.");
+          }
+        });
+        window.addEventListener("blur", releaseMouse);
+        window.addEventListener("pagehide", releaseMouse);
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden) releaseMouse();
+        });
 
         async function boot(iwad) {
           if (booted) return;
@@ -500,6 +527,7 @@
               return `./${path}`;
             },
             onRuntimeInitialized() {
+              runtimeReady = true;
               setStatus("");
               requestAnimationFrame(() => {
                 try {

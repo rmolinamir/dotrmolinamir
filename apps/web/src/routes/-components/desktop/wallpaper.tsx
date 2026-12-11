@@ -79,14 +79,8 @@ export function Wallpaper() {
 
   const wallpaper = WALLPAPERS[theme];
 
-  // Track when the startup wallpaper URL has decoded. The shader fetches
-  // and decodes its own copy of the image, and until that lands its
-  // canvas can show placeholder frames — the CSS fallback below stays
-  // the visible layer in the meantime. Only the first reveal needs this;
-  // later URL changes are handled by the engine, which holds the old
-  // image in its texture until the new one decodes and commits.
+  // Keep a decoded fallback under the canvas, including after theme changes.
   useEffect(() => {
-    if (revealed) return;
     let cancelled = false;
     const image = new Image();
     image.src = wallpaper;
@@ -96,12 +90,12 @@ export function Wallpaper() {
         if (!cancelled) setDecodedUrl(wallpaper);
       })
       .catch(() => {
-        // A broken image must not reveal the canvas; stay on the fallback.
+        // Keep the current background if the new image cannot load.
       });
     return () => {
       cancelled = true;
     };
-  }, [revealed, wallpaper]);
+  }, [wallpaper]);
 
   // Once the shader runs and the image has decoded, give the shader's
   // own copy a beat to commit, then fade the canvas in over the fallback
@@ -115,27 +109,30 @@ export function Wallpaper() {
     return () => window.clearTimeout(timeout);
   }, [revealed, shaderReady, decodedUrl, wallpaper]);
 
-  const t = useIntroProgress(revealed);
+  const showShader = revealed && shaderReady;
+  const t = useIntroProgress(showShader);
   const warp = easeInOutCubic(t);
   const vignetteRadius =
     0.33 * Math.min(1.4, Math.max(1, viewportAspect / (16 / 9)));
 
   return (
     <>
-      {/* The wallpaper's face while the canvas is hidden: at startup and
-          on WebGPU-less browsers. Theme swaps keep the canvas visible —
-          the engine holds the old image until the new one commits. */}
-      <div
-        aria-hidden="true"
-        className="z-backdrop bg-background absolute inset-0 bg-[url(/vibrant-wallpaper-light.webp)] bg-cover bg-center bg-no-repeat dark:bg-[url(/vibrant-wallpaper-dark.webp)]"
-      />
+      <div aria-hidden="true" className="z-backdrop absolute inset-0 bg-black">
+        {decodedUrl && (
+          <div
+            className="absolute inset-0 bg-cover bg-center bg-no-repeat brightness-70 motion-safe:animate-[fade-in_700ms_ease-out_both]"
+            style={{ backgroundImage: `url(${decodedUrl})` }}
+          />
+        )}
+      </div>
       <Shader
         aria-hidden="true"
         className={cn(
-          "z-wallpaper absolute inset-0 transition-opacity duration-300",
-          revealed ? "opacity-100" : "opacity-0",
+          "z-wallpaper absolute inset-0 motion-safe:transition-opacity motion-safe:duration-700",
+          showShader ? "opacity-100" : "opacity-0",
         )}
         onReady={() => setShaderReady(true)}
+        onUnavailable={() => setShaderReady(false)}
       >
         {/* Flat stack: each effect applies to everything drawn before it.
             Same result as the old nested tree, with fewer render passes. */}
@@ -153,7 +150,7 @@ export function Wallpaper() {
         />
         <Glitch intensity={GLITCH_INTENSITY * warp} speed={0.5} />
         <CRTScreen
-          brightness={1.11}
+          brightness={1}
           colorShift={1.2}
           contrast={1.06}
           pixelSize={140}
