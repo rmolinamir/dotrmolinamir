@@ -26,7 +26,7 @@ export function RootLayout({
         className={cn("relative flex flex-col", className)}
         {...props}
       >
-        <div className="flex h-dvh w-full overflow-hidden">
+        <div className="flex h-dvh w-full overflow-hidden bg-black">
           <div
             className={cn("flex h-full w-full min-w-0 flex-1", {
               "animate-power-off": isOff,

@@ -183,8 +183,8 @@ function DoomInstructions({ className, ...props }: DoomControlsTextProps) {
       className={cn("block leading-relaxed whitespace-normal", className)}
       {...props}
     >
-      AIM: MOUSE OR O/P · FIRE: LEFT MOUSE OR SPACE · MOVE: WASD · RUN: SHIFT ·
-      USE: E · MENU: ESC · TAB: MAP
+      CLICK GAME TO CAPTURE MOUSE · ESC: RELEASE / MENU · AIM: MOUSE OR O/P ·
+      FIRE: LEFT MOUSE OR SPACE · MOVE: WASD · RUN: SHIFT · USE: E · TAB: MAP
     </span>
   );
 }
