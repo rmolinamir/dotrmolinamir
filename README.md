@@ -9,6 +9,9 @@
   <a href="https://rmolinamir.github.io/dotrmolinamir/">
     <img src="https://img.shields.io/badge/Storybook-Live-ff4785?logo=storybook&logoColor=white" alt="Storybook" />
   </a>
+  <a href="https://hub.xerj.org/contributors/rmolinamir">
+    <img src="https://hub.xerj.org/contributors/rmolinamir/badge.svg" alt="XERJ Corpus Hub contributor" />
+  </a>
 </p>
 
 <p align="center">
