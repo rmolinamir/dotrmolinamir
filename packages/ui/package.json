@@ -22,15 +22,15 @@
     "./styles.css": "./src/styles.css"
   },
   "dependencies": {
-    "@base-ui/react": "^1.9.0",
-    "@blocknote/core": "^0.57.1",
-    "@blocknote/react": "^0.57.1",
-    "@blocknote/shadcn": "^0.57.1",
-    "@hookform/resolvers": "^7.0.13",
+    "@base-ui/react": "^1.10.0",
+    "@blocknote/core": "^0.58.0",
+    "@blocknote/react": "^0.58.0",
+    "@blocknote/shadcn": "^0.58.0",
+    "@hookform/resolvers": "^7.0.22",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
-    "lucide-react": "^1.90.0",
+    "lucide-react": "^1.94.0",
     "react-hook-form": "^7.93.0",
     "react-rnd": "^10.5.6",
     "tailwind-merge": "^3.7.3",
@@ -46,10 +46,10 @@
     "@acme/tsconfig": "workspace:*",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "jsdom": "^31.2.0",
-    "typescript": "~7.0.2",
+    "jsdom": "^31.3.0",
+    "typescript": "~7.1.2",
     "vitest": "^5.1.2"
   }
 }
