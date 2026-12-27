@@ -90,14 +90,16 @@ export function Doom() {
                     >
                       Select Game
                     </span>
-                    <Select
-                      onValueChange={(value) => selectGame(value as Game)}
+                    <Select<Game>
+                      onValueChange={(value) => {
+                        if (value !== null) selectGame(value);
+                      }}
                       value={game}
                     >
                       <SelectTrigger
                         aria-label="Select game"
                         aria-labelledby="doom-game-label"
-                        className="border-border/60 bg-muted/40 text-foreground hover:bg-muted/60 data-[state=open]:border-primary/60 data-[state=open]:bg-muted/60 w-full max-w-64 font-mono text-[11px] tracking-[0.2em] uppercase shadow-sm"
+                        className="border-border/60 bg-muted/40 text-foreground hover:bg-muted/60 data-popup-open:border-primary/60 data-popup-open:bg-muted/60 w-full max-w-64 font-mono text-[11px] tracking-[0.2em] uppercase shadow-sm"
                         id="doom-game-select"
                       >
                         <SelectValue placeholder="Select a game" />
