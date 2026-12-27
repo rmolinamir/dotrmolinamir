@@ -13,6 +13,11 @@ it("opens the game picker below the trigger and displays game labels", async () 
   const popup = listbox.closest('[data-slot="select-content"]');
   expect(popup?.getAttribute("data-align-trigger")).toBe("false");
 
-  fireEvent.click(screen.getByRole("option", { name: "Freedoom II" }));
+  const option = screen.getByRole("option", { name: "Freedoom II" });
+  fireEvent.pointerDown(option, { button: 0, pointerType: "mouse" });
+  fireEvent.mouseDown(option, { button: 0 });
+  fireEvent.pointerUp(option, { button: 0, pointerType: "mouse" });
+  fireEvent.mouseUp(option, { button: 0 });
+  fireEvent.click(option, { detail: 1 });
   await waitFor(() => expect(value?.textContent).toBe("Freedoom II"));
 });
