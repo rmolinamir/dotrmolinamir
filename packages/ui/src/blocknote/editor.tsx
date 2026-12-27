@@ -1,7 +1,6 @@
 import { BlockNoteSchema } from "@blocknote/core";
 import { useCreateBlockNote } from "@blocknote/react";
 import { BlockNoteView } from "@blocknote/shadcn";
-import { forwardRef } from "react";
 
 export { FormattingToolbar } from "@blocknote/react";
 
@@ -46,14 +45,6 @@ import {
 
 const base = BlockNoteSchema.create();
 
-// BlockNote requires a forwardRef component for its Input override.
-const BlockNoteInput = forwardRef<
-  HTMLInputElement,
-  React.ComponentPropsWithoutRef<"input">
->(function BlockNoteInput(props, ref) {
-  return <Input {...props} ref={ref} />;
-});
-
 type BlockNoteEditorProps = Omit<
   React.ComponentProps<typeof BlockNoteView>,
   "shadCNComponents"
@@ -94,7 +85,7 @@ export function BlockNoteEditor(props: BlockNoteEditorProps) {
           DropdownMenuTrigger,
         },
         Input: {
-          Input: BlockNoteInput,
+          Input: Input,
         },
         Label: {
           Label: Label,

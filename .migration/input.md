@@ -4,11 +4,11 @@
 
 ## Changed
 
-Use the registry's InputPrimitive, preserving existing classes and native input props.
+Use the registry's InputPrimitive, preserving existing classes and native input props. Mirror BlockNote's explicit forwardRef implementation for React 18/19 compatibility and document the reason in the shared Input. Remove the redundant editor-only adapter.
 
 ## Left alone
 
-BlockNote's forwardRef adapter remains because its separate component contract requires it.
+The existing BlockNote component overrides and shared Input styling remain unchanged.
 
 ## Behavior changes
 

@@ -8,7 +8,7 @@ Completed the remaining primitive and composition migration using the official s
 
 ## Left alone
 
-Native Label, Card, Kbd, Skeleton, custom Timer, and cmdk Command (including its transitive Radix dependencies). BlockNote's forwardRef Input adapter remains necessary for its component contract.
+Native Label, Card, Kbd, Skeleton, custom Timer, and cmdk Command (including its transitive Radix dependencies). The shared Input now mirrors BlockNote's explicit forwardRef implementation, so the separate editor adapter is no longer needed.
 
 ## Behavior changes
 
