@@ -35,7 +35,18 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   play: async ({ canvasElement, userEvent }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Orbit Desk" }));
+    const trigger = canvas.getByRole("button", { name: "Orbit Desk" });
+    await userEvent.click(trigger);
+    await waitFor(() =>
+      expect(
+        within(document.body).getByRole("menuitem", {
+          name: /Mission control/,
+        }),
+      ).toBeVisible(),
+    );
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(trigger).toHaveFocus());
+    await userEvent.keyboard("{Enter}");
     await waitFor(() =>
       expect(
         within(document.body).getByRole("menuitem", {
