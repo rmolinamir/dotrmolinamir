@@ -424,7 +424,6 @@ function SidebarGroupLabel({
   render,
   ...props
 }: useRender.ComponentProps<"div"> & React.ComponentProps<"div">) {
-
   return useRender({
     defaultTagName: "div",
     props: mergeProps<"div">(
@@ -439,8 +438,8 @@ function SidebarGroupLabel({
     ),
     render,
     state: {
-      slot: "sidebar-group-label",
       sidebar: "group-label",
+      slot: "sidebar-group-label",
     },
   });
 }
@@ -450,7 +449,6 @@ function SidebarGroupAction({
   render,
   ...props
 }: useRender.ComponentProps<"button"> & React.ComponentProps<"button">) {
-
   return useRender({
     defaultTagName: "button",
     props: mergeProps<"button">(
@@ -467,8 +465,8 @@ function SidebarGroupAction({
     ),
     render,
     state: {
-      slot: "sidebar-group-action",
       sidebar: "group-action",
+      slot: "sidebar-group-action",
     },
   });
 }
@@ -556,10 +554,10 @@ function SidebarMenuButton({
     ),
     render: !tooltip ? render : <TooltipTrigger render={render} />,
     state: {
-      slot: "sidebar-menu-button",
-      sidebar: "menu-button",
-      size: size,
       active: String(isActive),
+      sidebar: "menu-button",
+      size,
+      slot: "sidebar-menu-button",
     },
   });
 
@@ -595,7 +593,6 @@ function SidebarMenuAction({
   React.ComponentProps<"button"> & {
   showOnHover?: boolean;
 }) {
-
   return useRender({
     defaultTagName: "button",
     props: mergeProps<"button">(
@@ -617,8 +614,8 @@ function SidebarMenuAction({
     ),
     render,
     state: {
-      slot: "sidebar-menu-action",
       sidebar: "menu-action",
+      slot: "sidebar-menu-action",
     },
   });
 }
@@ -723,7 +720,6 @@ function SidebarMenuSubButton({
   size?: "sm" | "md";
   isActive?: boolean;
 }) {
-
   return useRender({
     defaultTagName: "a",
     props: mergeProps<"a">(
@@ -741,10 +737,10 @@ function SidebarMenuSubButton({
     ),
     render,
     state: {
-      slot: "sidebar-menu-sub-button",
-      sidebar: "menu-sub-button",
-      size: size,
       active: String(isActive),
+      sidebar: "menu-sub-button",
+      size,
+      slot: "sidebar-menu-sub-button",
     },
   });
 }

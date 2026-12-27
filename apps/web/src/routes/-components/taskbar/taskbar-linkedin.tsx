@@ -3,7 +3,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@acme/ui/components/tooltip";
-import { TaskbarItem } from "@acme/ui/os/taskbar";
+import { TaskbarLink } from "@acme/ui/os/taskbar";
 import { LINKEDIN_URL } from "@/lib/socials/constants";
 import { LinkedInIcon } from "../../../components/icons/linkedin";
 
@@ -14,13 +14,12 @@ export function TaskbarLinkedIn({ className, ...props }: TaskbarLogoProps) {
     <Tooltip>
       <TooltipTrigger
         render={
-          <TaskbarItem
+          <TaskbarLink
             aria-label="LinkedIn"
             buttonSize="icon"
-            nativeButton={false}
-            render={
-              <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" />
-            }
+            href={LINKEDIN_URL}
+            target="_blank"
+            rel="noopener noreferrer"
             variant="icon"
           />
         }

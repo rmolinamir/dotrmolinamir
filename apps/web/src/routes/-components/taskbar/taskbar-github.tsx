@@ -3,7 +3,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@acme/ui/components/tooltip";
-import { TaskbarItem } from "@acme/ui/os/taskbar";
+import { TaskbarLink } from "@acme/ui/os/taskbar";
 import { GITHUB_URL } from "@/lib/socials/constants";
 import { GitHubIcon } from "../../../components/icons/github";
 
@@ -14,13 +14,12 @@ export function TaskbarGitHub({ className, ...props }: TaskbarLogoProps) {
     <Tooltip>
       <TooltipTrigger
         render={
-          <TaskbarItem
+          <TaskbarLink
             aria-label="GitHub"
             buttonSize="icon"
-            nativeButton={false}
-            render={
-              <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" />
-            }
+            href={GITHUB_URL}
+            target="_blank"
+            rel="noopener noreferrer"
             variant="icon"
           />
         }
