@@ -76,9 +76,13 @@ export type TaskbarItemProps = Omit<ButtonProps, "variant" | "size"> & {
   active?: boolean;
 };
 
+// Desktop controls use the theme accent independently of stock Button variants.
+const taskbarControlHoverClassName =
+  "hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50";
+
 const taskbarItemClassName = cn(
   "flex items-center justify-center gap-2 rounded-xl text-sm font-normal transition",
-  "hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50",
+  taskbarControlHoverClassName,
   "data-[active=true]:bg-muted/70",
   "focus-visible:ring-ring/50 focus-visible:ring-2 focus-visible:outline-hidden",
   "data-[taskbar-variant=icon]:h-9 data-[taskbar-variant=icon]:w-9",
@@ -139,4 +143,11 @@ function TaskbarLink({
   );
 }
 
-export { Taskbar, TaskbarDivider, TaskbarItem, TaskbarLink, TaskbarSection };
+export {
+  Taskbar,
+  taskbarControlHoverClassName,
+  TaskbarDivider,
+  TaskbarItem,
+  TaskbarLink,
+  TaskbarSection,
+};

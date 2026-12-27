@@ -1,6 +1,11 @@
 import { ThemeMenu } from "@acme/ui/components/theme";
 import { cn } from "@acme/ui/lib/utils";
-import { Taskbar, TaskbarDivider, TaskbarSection } from "@acme/ui/os/taskbar";
+import {
+  Taskbar,
+  taskbarControlHoverClassName,
+  TaskbarDivider,
+  TaskbarSection,
+} from "@acme/ui/os/taskbar";
 import { WindowBoundary } from "@acme/ui/os/window-boundary";
 import { WindowSnap } from "@acme/ui/os/window-snap";
 import {
@@ -69,8 +74,14 @@ export function Desktop({ className, children, ...props }: DesktopProps) {
         </TaskbarSection>
         <TaskbarDivider />
         <TaskbarSection className="h-full" align="end">
-          <ThemeMenu variant="ghost" className="hidden md:inline-flex" />
-          <ApplicationSidebarTrigger variant="ghost" />
+          <ThemeMenu
+            variant="ghost"
+            className={cn("hidden md:inline-flex", taskbarControlHoverClassName)}
+          />
+          <ApplicationSidebarTrigger
+            variant="ghost"
+            className={taskbarControlHoverClassName}
+          />
           <TaskbarClock className="hidden px-2 py-1 text-xs md:flex" />
         </TaskbarSection>
       </Taskbar>

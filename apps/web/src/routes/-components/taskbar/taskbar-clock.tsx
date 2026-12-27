@@ -18,6 +18,7 @@ import {
   TooltipTrigger,
 } from "@acme/ui/components/tooltip";
 import { cn } from "@acme/ui/lib/utils";
+import { taskbarControlHoverClassName } from "@acme/ui/os/taskbar";
 import * as React from "react";
 
 type ClockFormat = "12" | "24";
@@ -63,7 +64,7 @@ export function TaskbarClock({ className, ...props }: ClockProps) {
             <DropdownMenuTrigger
               render={
                 <Button
-                  className="hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 p-0"
+                  className={cn(taskbarControlHoverClassName, "p-0")}
                   variant="ghost"
                 />
               }

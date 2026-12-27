@@ -4,6 +4,7 @@ import { Button } from "../components/button";
 import { Tabs, TabsList, TabsTrigger } from "../components/tabs";
 import { useIsMobile } from "../hooks/use-mobile";
 import { cn } from "../lib/utils";
+import { taskbarControlHoverClassName } from "./taskbar";
 
 function TabStrip({ className, ...props }: React.ComponentProps<typeof Tabs>) {
   return (
@@ -118,7 +119,7 @@ function TabStripClose({
         "absolute top-1/2 right-1 size-4 -translate-y-1/2 rounded-sm",
         "text-foreground/50 transition",
         isMobile ? "opacity-100" : "opacity-0",
-        "hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50",
+        taskbarControlHoverClassName,
         "focus-visible:opacity-100",
         "group-focus-within/tab:opacity-100 group-hover/tab:opacity-100",
         className,

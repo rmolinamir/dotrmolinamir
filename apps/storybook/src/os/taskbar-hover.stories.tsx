@@ -1,3 +1,6 @@
+import { SidebarProvider, SidebarTrigger } from "@acme/ui/components/sidebar";
+import { ThemeMenu } from "@acme/ui/components/theme";
+import { TooltipProvider } from "@acme/ui/components/tooltip";
 import {
   TabStrip,
   TabStripClose,
@@ -5,7 +8,12 @@ import {
   TabStripTab,
   TabStripTabTrigger,
 } from "@acme/ui/os/tab-strip";
-import { Taskbar, TaskbarItem, TaskbarLink } from "@acme/ui/os/taskbar";
+import {
+  Taskbar,
+  taskbarControlHoverClassName,
+  TaskbarItem,
+  TaskbarLink,
+} from "@acme/ui/os/taskbar";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, waitFor, within } from "storybook/test";
 
@@ -38,6 +46,15 @@ function HoverControls({ dark = false }: { dark?: boolean }) {
             </TabStripTab>
           </TabStripList>
         </TabStrip>
+        <TooltipProvider>
+          <SidebarProvider defaultOpen={false}>
+            <ThemeMenu className={taskbarControlHoverClassName} />
+            <SidebarTrigger
+              className={taskbarControlHoverClassName}
+              label="Manage applications"
+            />
+          </SidebarProvider>
+        </TooltipProvider>
       </Taskbar>
     </div>
   );
@@ -56,7 +73,9 @@ export const Light: Story = {
     const link = canvas.getByRole("link", { name: "Profile" });
     await userEvent.hover(canvas.getByRole("tab", { name: "Doom" }));
     const close = canvas.getByRole("button", { name: "Close Tab" });
-    for (const control of [close, start, link]) {
+    const theme = canvas.getByRole("button", { name: "Toggle theme" });
+    const sidebar = canvas.getByRole("button", { name: "Manage applications" });
+    for (const control of [close, start, link, theme, sidebar]) {
       await userEvent.hover(control);
       await waitFor(() => {
         expect(getComputedStyle(control).backgroundColor).toBe(background);
