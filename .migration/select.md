@@ -4,7 +4,7 @@
 
 ## Changed
 
-Fix Doom consumer open styling and use a typed Select with a null guard. Supply an items mapping for label resolution, disable item-to-trigger overlap for this picker, reserve enough trigger width for the labels and indicator, and use an opaque popup with consistent option typography. Add a game picker regression test.
+Fix Doom consumer open styling and use a typed Select with a null guard. Supply an items mapping for label resolution, disable item-to-trigger overlap for this picker, reserve enough trigger width for the labels and indicator, and use the stock popup background, option typography and focus states instead of application-specific overrides. Remove unprocessed menu-color markers per the official default CLI transformation. Add a game picker regression test.
 
 ## Left alone
 

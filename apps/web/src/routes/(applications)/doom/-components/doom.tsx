@@ -106,21 +106,17 @@ export function Doom() {
                       <SelectTrigger
                         aria-label="Select game"
                         aria-labelledby="doom-game-label"
-                        className="border-border/60 bg-muted/40 text-foreground hover:bg-muted/60 data-popup-open:border-primary/60 data-popup-open:bg-muted/60 w-full font-mono text-[11px] tracking-[0.2em] uppercase shadow-sm"
+                        className="w-full font-mono uppercase"
                         id="doom-game-select"
                       >
                         <SelectValue placeholder="Select a game" />
                       </SelectTrigger>
                       <SelectContent
                         alignItemWithTrigger={false}
-                        className="border-border/60 bg-card text-foreground border font-mono tracking-[0.2em] uppercase"
+                        className="font-mono uppercase"
                       >
                         {games.map(({ label, value }) => (
-                          <SelectItem
-                            className="focus:bg-primary/10 focus:text-foreground text-[11px]"
-                            key={value}
-                            value={value}
-                          >
+                          <SelectItem key={value} value={value}>
                             {label}
                           </SelectItem>
                         ))}

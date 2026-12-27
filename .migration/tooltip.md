@@ -4,7 +4,7 @@
 
 ## Changed
 
-Remove asChild and delayDuration shims; use provider delay and per-trigger delay. Convert obsolete keyframe hooks to Base UI starting/ending transition selectors.
+Remove asChild and delayDuration shims; use provider delay and per-trigger delay. Use stock Vega popup animation classes and omit the redundant Radix delayed-open selectors.
 
 ## Left alone
 

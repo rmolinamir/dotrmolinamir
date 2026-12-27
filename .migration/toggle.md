@@ -4,11 +4,11 @@
 
 ## Changed
 
-Replace obsolete Radix state selectors with data-pressed.
+Use the upstream Vega Toggle variants and aria-pressed styling, replacing obsolete Radix state selectors.
 
 ## Left alone
 
-Keep variants, sizes and visual tokens.
+Keep the variant and size API; align the visual classes with Vega.
 
 ## Behavior changes
 
