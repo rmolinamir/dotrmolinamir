@@ -58,29 +58,31 @@ export function TaskbarClock({ className, ...props }: ClockProps) {
   return (
     <Tooltip>
       <DropdownMenu>
-        <TooltipTrigger asChild>
-          <DropdownMenuTrigger asChild>
-            <Button className="p-0" variant="ghost">
-              <Timer className={cn("select-none", className)} {...props}>
-                <TimerGroup>
-                  <TimerSegment className="text-inherit">{hours}</TimerSegment>
-                  <TimerSeparator className="text-inherit">:</TimerSeparator>
-                  <TimerSegment className="text-inherit">
-                    {minutes}
-                  </TimerSegment>
-                  <TimerSeparator className="text-inherit">:</TimerSeparator>
-                  <TimerSegment className="text-inherit">
-                    {seconds}
-                  </TimerSegment>
-                  {format === "12" ? (
-                    <TimerSegment className="ml-1 text-inherit/70">
-                      {meridiem}
-                    </TimerSegment>
-                  ) : null}
-                </TimerGroup>
-              </Timer>
-            </Button>
-          </DropdownMenuTrigger>
+        <TooltipTrigger
+          render={
+            <DropdownMenuTrigger
+              render={<Button className="p-0" variant="ghost" />}
+            />
+          }
+        >
+          <Timer className={cn("select-none", className)} {...props}>
+            <TimerGroup>
+              <TimerSegment className="text-inherit">{hours}</TimerSegment>
+              <TimerSeparator className="text-inherit">:</TimerSeparator>
+              <TimerSegment className="text-inherit">
+                {minutes}
+              </TimerSegment>
+              <TimerSeparator className="text-inherit">:</TimerSeparator>
+              <TimerSegment className="text-inherit">
+                {seconds}
+              </TimerSegment>
+              {format === "12" ? (
+                <TimerSegment className="ml-1 text-inherit/70">
+                  {meridiem}
+                </TimerSegment>
+              ) : null}
+            </TimerGroup>
+          </Timer>
         </TooltipTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuLabel className="text-foreground/55 text-xs select-none">

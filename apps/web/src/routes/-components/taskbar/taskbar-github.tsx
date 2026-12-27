@@ -1,4 +1,3 @@
-import { Button } from "@acme/ui/components/button";
 import {
   Tooltip,
   TooltipContent,
@@ -13,15 +12,21 @@ type TaskbarLogoProps = React.ComponentPropsWithoutRef<"svg">;
 export function TaskbarGitHub({ className, ...props }: TaskbarLogoProps) {
   return (
     <Tooltip>
-      <Button variant="ghost" size="icon" asChild>
-        <TooltipTrigger asChild>
-          <TaskbarItem asChild variant="icon">
-            <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
-              <GitHubIcon className={className} {...props} />
-            </a>
-          </TaskbarItem>
-        </TooltipTrigger>
-      </Button>
+      <TooltipTrigger
+        render={
+          <TaskbarItem
+            aria-label="GitHub"
+            buttonSize="icon"
+            nativeButton={false}
+            render={
+              <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" />
+            }
+            variant="icon"
+          />
+        }
+      >
+        <GitHubIcon className={className} {...props} />
+      </TooltipTrigger>
       <TooltipContent>GitHub</TooltipContent>
     </Tooltip>
   );
