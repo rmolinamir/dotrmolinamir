@@ -8,7 +8,7 @@ Use ButtonPrimitive for actions; remove the custom Slot branch. Practice navigat
 
 ## Left alone
 
-Preserve all existing button variants, sizes and classes; keep native links semantically links.
+Preserve the variant and size API, use the upstream Vega classes, and keep native links semantically links.
 
 ## Behavior changes
 

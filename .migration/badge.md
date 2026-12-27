@@ -8,7 +8,7 @@ Remove asChild compatibility; use useRender and mergeProps directly.
 
 ## Left alone
 
-Existing badge variants and classes.
+Existing badge variant API; use upstream Vega classes.
 
 ## Behavior changes
 

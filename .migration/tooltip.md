@@ -12,7 +12,7 @@ Preserve 200 ms global delay and 150 ms window-control delay; retain tooltip con
 
 ## Behavior changes
 
-Per-trigger delay replaces nested providers; instant transitions follow Base UI state.
+Per-trigger delay replaces nested providers; popup animations use the stock Base UI state selectors.
 
 ## Verify by hand
 
