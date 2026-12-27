@@ -108,19 +108,22 @@ function WindowHideButton({
   });
 
   return (
-    <Tooltip delayDuration={ACTIONS_TOOLTIP_DELAY_DURATION}>
-      <TooltipTrigger asChild>
-        <WindowAction
-          ref={ref}
-          data-window-hide
-          onClick={(event) => {
-            onClick?.(event);
-            if (event.defaultPrevented) return;
-            toggleHidden();
-          }}
-          {...props}
-        />
-      </TooltipTrigger>
+    <Tooltip>
+      <TooltipTrigger
+        delay={ACTIONS_TOOLTIP_DELAY_DURATION}
+        render={
+          <WindowAction
+            ref={ref}
+            data-window-hide
+            onClick={(event) => {
+              onClick?.(event);
+              if (event.defaultPrevented) return;
+              toggleHidden();
+            }}
+            {...props}
+          />
+        }
+      />
       <TooltipContent side="bottom" align="center">
         <span className="flex flex-col items-center gap-2">
           <div>Hide window</div>
@@ -153,19 +156,22 @@ function WindowFullscreenButton({
   });
 
   return (
-    <Tooltip delayDuration={ACTIONS_TOOLTIP_DELAY_DURATION}>
-      <TooltipTrigger asChild>
-        <WindowAction
-          ref={ref}
-          data-window-fullscreen
-          onClick={(event) => {
-            onClick?.(event);
-            if (event.defaultPrevented) return;
-            toggleFullscreen();
-          }}
-          {...props}
-        />
-      </TooltipTrigger>
+    <Tooltip>
+      <TooltipTrigger
+        delay={ACTIONS_TOOLTIP_DELAY_DURATION}
+        render={
+          <WindowAction
+            ref={ref}
+            data-window-fullscreen
+            onClick={(event) => {
+              onClick?.(event);
+              if (event.defaultPrevented) return;
+              toggleFullscreen();
+            }}
+            {...props}
+          />
+        }
+      />
       <TooltipContent side="bottom" align="center">
         <span className="flex flex-col items-center gap-2">
           <div>{isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}</div>
@@ -197,19 +203,22 @@ function WindowCloseButton({
   });
 
   return (
-    <Tooltip delayDuration={ACTIONS_TOOLTIP_DELAY_DURATION}>
-      <TooltipTrigger asChild>
-        <WindowAction
-          ref={ref}
-          data-window-fullscreen
-          onClick={(event) => {
-            onClick?.(event);
-            if (event.defaultPrevented) return;
-            close();
-          }}
-          {...props}
-        />
-      </TooltipTrigger>
+    <Tooltip>
+      <TooltipTrigger
+        delay={ACTIONS_TOOLTIP_DELAY_DURATION}
+        render={
+          <WindowAction
+            ref={ref}
+            data-window-fullscreen
+            onClick={(event) => {
+              onClick?.(event);
+              if (event.defaultPrevented) return;
+              close();
+            }}
+            {...props}
+          />
+        }
+      />
       <TooltipContent side="bottom" align="center">
         <span className="flex flex-col items-center gap-2">
           <div>Close window</div>

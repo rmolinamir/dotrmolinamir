@@ -35,8 +35,12 @@ function App() {
           <ul>
             {links.map((link) => (
               <li key={link.to}>
-                <Button asChild variant="link">
-                  <Link to={link.to}>{link.label}</Link>
+                <Button
+                  nativeButton={false}
+                  render={<Link to={link.to} />}
+                  variant="link"
+                >
+                  {link.label}
                 </Button>
               </li>
             ))}

@@ -19,7 +19,7 @@ export function RootProviders({ children, initialTheme }: RootLayoutProps) {
     <ApplicationManagerProvider>
       <WindowManagerProvider>
         <SidebarProvider open={sidebarOpen} onOpenChange={setSidebarOpen}>
-          <TooltipProvider delayDuration={DEFAULT_TOOLTIP_DELAY_DURATION}>
+          <TooltipProvider delay={DEFAULT_TOOLTIP_DELAY_DURATION}>
             <ClientRootProviders initialTheme={initialTheme}>
               {children}
             </ClientRootProviders>

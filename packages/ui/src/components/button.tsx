@@ -1,7 +1,5 @@
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { cva, type VariantProps } from "class-variance-authority";
-import type * as React from "react";
-import { Slot } from "../lib/slot";
 import { cn } from "../lib/utils";
 
 const buttonVariants = cva(
@@ -42,40 +40,16 @@ function Button({
   className,
   variant = "default",
   size = "default",
-  asChild = false,
-  children,
-  render,
-  style,
   ...props
-}: ButtonPrimitive.Props &
-  VariantProps<typeof buttonVariants> & { asChild?: boolean }) {
-  if (asChild) {
-    return (
-      <Slot.Root
-        data-slot="button"
-        data-variant={variant}
-        data-size={size}
-        className={cn(buttonVariants({ className, size, variant }))}
-        style={typeof style === "function" ? undefined : style}
-        {...props}
-      >
-        {children as React.ReactElement}
-      </Slot.Root>
-    );
-  }
-
+}: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
   return (
     <ButtonPrimitive
       data-slot="button"
       data-variant={variant}
       data-size={size}
       className={cn(buttonVariants({ className, size, variant }))}
-      style={style}
-      render={render}
       {...props}
-    >
-      {children}
-    </ButtonPrimitive>
+    />
   );
 }
 
