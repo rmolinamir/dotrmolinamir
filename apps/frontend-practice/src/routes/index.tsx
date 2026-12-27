@@ -1,4 +1,4 @@
-import { Button } from "@acme/ui/components/button";
+import { buttonVariants } from "@acme/ui/components/button";
 import { Card, CardContent, CardHeader } from "@acme/ui/components/card";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import type { FileRoutesByTo } from "@/routeTree.gen";
@@ -35,9 +35,12 @@ function App() {
           <ul>
             {links.map((link) => (
               <li key={link.to}>
-                <Button asChild variant="link">
-                  <Link to={link.to}>{link.label}</Link>
-                </Button>
+                <Link
+                  className={buttonVariants({ variant: "link" })}
+                  to={link.to}
+                >
+                  {link.label}
+                </Link>
               </li>
             ))}
           </ul>

@@ -9,7 +9,13 @@ import { useIsMobile } from "@acme/ui/hooks/use-mobile";
 import { cn } from "@acme/ui/lib/utils";
 import React from "react";
 
-type Game = "doom1" | "freedoom1" | "freedoom2";
+const games = [
+  { label: "Shareware Doom", value: "doom1" },
+  { label: "Freedoom I", value: "freedoom1" },
+  { label: "Freedoom II", value: "freedoom2" },
+] as const;
+
+type Game = (typeof games)[number]["value"];
 
 export function Doom() {
   const [game, setGame] = React.useState<Game>("doom1");
@@ -83,44 +89,37 @@ export function Doom() {
                     height={1024}
                     className="w-auto max-w-90 object-contain drop-shadow-xl sm:max-w-105"
                   />
-                  <div className="flex flex-col items-center gap-2">
+                  <div className="flex w-full max-w-64 flex-col items-center gap-2">
                     <span
                       className="text-muted-foreground font-mono text-[11px] tracking-[0.2em] uppercase"
                       id="doom-game-label"
                     >
                       Select Game
                     </span>
-                    <Select
-                      onValueChange={(value) => selectGame(value as Game)}
+                    <Select<Game>
+                      items={games}
+                      onValueChange={(value) => {
+                        if (value !== null) selectGame(value);
+                      }}
                       value={game}
                     >
                       <SelectTrigger
                         aria-label="Select game"
                         aria-labelledby="doom-game-label"
-                        className="border-border/60 bg-muted/40 text-foreground hover:bg-muted/60 data-[state=open]:border-primary/60 data-[state=open]:bg-muted/60 w-full max-w-64 font-mono text-[11px] tracking-[0.2em] uppercase shadow-sm"
+                        className="w-full font-mono uppercase"
                         id="doom-game-select"
                       >
                         <SelectValue placeholder="Select a game" />
                       </SelectTrigger>
-                      <SelectContent className="border-border/60 bg-card/95 text-foreground font-mono text-[11px] tracking-[0.2em] uppercase">
-                        <SelectItem
-                          className="focus:bg-primary/10 focus:text-foreground"
-                          value="doom1"
-                        >
-                          Shareware Doom
-                        </SelectItem>
-                        <SelectItem
-                          className="focus:bg-primary/10 focus:text-foreground"
-                          value="freedoom1"
-                        >
-                          Freedoom I
-                        </SelectItem>
-                        <SelectItem
-                          className="focus:bg-primary/10 focus:text-foreground"
-                          value="freedoom2"
-                        >
-                          Freedoom II
-                        </SelectItem>
+                      <SelectContent
+                        alignItemWithTrigger={false}
+                        className="font-mono uppercase"
+                      >
+                        {games.map(({ label, value }) => (
+                          <SelectItem key={value} value={value}>
+                            {label}
+                          </SelectItem>
+                        ))}
                       </SelectContent>
                     </Select>
                   </div>

@@ -1,5 +1,5 @@
 import type * as React from "react";
-import { Button } from "../components/button";
+import { Button, buttonVariants } from "../components/button";
 import { cn } from "../lib/utils";
 
 export type TaskbarBarSize = "sm" | "md";
@@ -76,6 +76,22 @@ export type TaskbarItemProps = Omit<ButtonProps, "variant" | "size"> & {
   active?: boolean;
 };
 
+// Desktop controls use the theme accent independently of stock Button variants.
+const taskbarControlHoverClassName =
+  "hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50";
+
+const taskbarItemClassName = cn(
+  "flex items-center justify-center gap-2 rounded-xl text-sm font-normal transition",
+  taskbarControlHoverClassName,
+  "data-[active=true]:bg-muted/70",
+  "focus-visible:ring-ring/50 focus-visible:ring-2 focus-visible:outline-hidden",
+  "data-[taskbar-variant=icon]:h-9 data-[taskbar-variant=icon]:w-9",
+  "data-[taskbar-variant=icon]:px-0",
+  "data-[taskbar-variant=label]:h-9 data-[taskbar-variant=label]:px-3",
+  "data-[taskbar-variant=pill]:h-7 data-[taskbar-variant=pill]:px-2",
+  "data-[taskbar-variant=pill]:self-center",
+);
+
 function TaskbarItem({
   variant = "label",
   active = false,
@@ -92,15 +108,34 @@ function TaskbarItem({
       size={buttonSize}
       data-taskbar-variant={variant}
       data-active={active}
+      className={cn(taskbarItemClassName, className)}
+      {...props}
+    />
+  );
+}
+
+type TaskbarLinkProps = React.ComponentProps<"a"> & {
+  variant?: TaskbarItemVariant;
+  buttonVariant?: ButtonProps["variant"];
+  buttonSize?: ButtonProps["size"];
+  active?: boolean;
+};
+
+function TaskbarLink({
+  variant = "label",
+  active = false,
+  className,
+  buttonVariant = "ghost",
+  buttonSize = "sm",
+  ...props
+}: TaskbarLinkProps) {
+  return (
+    <a
+      data-taskbar-variant={variant}
+      data-active={active}
       className={cn(
-        "flex items-center justify-center gap-2 rounded-xl text-sm font-normal transition",
-        "hover:bg-muted/60 data-[active=true]:bg-muted/70",
-        "focus-visible:ring-ring/50 focus-visible:ring-2 focus-visible:outline-hidden",
-        "data-[taskbar-variant=icon]:h-9 data-[taskbar-variant=icon]:w-9",
-        "data-[taskbar-variant=icon]:px-0",
-        "data-[taskbar-variant=label]:h-9 data-[taskbar-variant=label]:px-3",
-        "data-[taskbar-variant=pill]:h-7 data-[taskbar-variant=pill]:px-2",
-        "data-[taskbar-variant=pill]:self-center",
+        buttonVariants({ size: buttonSize, variant: buttonVariant }),
+        taskbarItemClassName,
         className,
       )}
       {...props}
@@ -108,4 +143,11 @@ function TaskbarItem({
   );
 }
 
-export { Taskbar, TaskbarDivider, TaskbarItem, TaskbarSection };
+export {
+  Taskbar,
+  taskbarControlHoverClassName,
+  TaskbarDivider,
+  TaskbarItem,
+  TaskbarLink,
+  TaskbarSection,
+};

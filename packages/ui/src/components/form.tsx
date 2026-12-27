@@ -1,3 +1,5 @@
+import { mergeProps } from "@base-ui/react/merge-props";
+import { useRender } from "@base-ui/react/use-render";
 import * as React from "react";
 import {
   Controller,
@@ -8,7 +10,6 @@ import {
   useFormContext,
   useFormState,
 } from "react-hook-form";
-import { Slot } from "../lib/slot";
 import { cn } from "../lib/utils";
 import { Label } from "./label";
 
@@ -100,23 +101,25 @@ function FormLabel({
   );
 }
 
-function FormControl({ ...props }: React.ComponentProps<typeof Slot.Root>) {
+function FormControl({ render, ...props }: useRender.ComponentProps<"div">) {
   const { error, formItemId, formDescriptionId, formMessageId } =
     useFormField();
 
-  return (
-    <Slot.Root
-      data-slot="form-control"
-      id={formItemId}
-      aria-describedby={
-        !error
-          ? `${formDescriptionId}`
-          : `${formDescriptionId} ${formMessageId}`
-      }
-      aria-invalid={!!error}
-      {...props}
-    />
-  );
+  return useRender({
+    defaultTagName: "div",
+    props: mergeProps<"div">(
+      {
+        "aria-describedby": !error
+          ? formDescriptionId
+          : `${formDescriptionId} ${formMessageId}`,
+        "aria-invalid": !!error,
+        id: formItemId,
+      },
+      props,
+    ),
+    render,
+    state: { slot: "form-control" },
+  });
 }
 
 function FormDescription({ className, ...props }: React.ComponentProps<"p">) {

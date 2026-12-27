@@ -1,34 +1,37 @@
+import { mergeProps } from "@base-ui/react/merge-props";
+import { useRender } from "@base-ui/react/use-render";
 import type * as React from "react";
-import { Slot } from "../lib/slot";
 import { cn } from "../lib/utils";
 
 export type LauncherSize = "sm" | "md" | "lg";
 
-export type LauncherProps = React.ComponentPropsWithoutRef<"button"> & {
-  asChild?: boolean;
+export type LauncherProps = useRender.ComponentProps<"button"> & {
   size?: LauncherSize;
 };
 
 function Launcher({
   size = "md",
   className,
-  asChild,
+  render,
   type = "button",
-  ...rest
+  ...props
 }: LauncherProps) {
-  const Comp = asChild ? Slot.Root : "button";
-  const props = asChild ? rest : { type, ...rest };
-  return (
-    <Comp
-      data-size={size}
-      className={cn(
-        "group border border-transparent px-3 py-2 transition",
-        "hover:border-border/60 hover:bg-background/40",
-        className,
-      )}
-      {...props}
-    />
-  );
+  return useRender({
+    defaultTagName: "button",
+    props: mergeProps<"button">(
+      {
+        className: cn(
+          "group border border-transparent px-3 py-2 transition",
+          "hover:border-border/60 hover:bg-background/40",
+          className,
+        ),
+        type: render ? undefined : type,
+      },
+      props,
+    ),
+    render,
+    state: { size },
+  });
 }
 
 export type LauncherContentProps = React.ComponentPropsWithoutRef<"div">;

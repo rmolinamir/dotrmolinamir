@@ -14,13 +14,15 @@ import { Database, LayoutGrid, Search, Settings, Zap } from "lucide-react";
 function ProductMenu() {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <TaskbarItem
-          variant="label"
-          className="text-slate-700 hover:bg-black/5 data-[active=true]:bg-black/5"
-        >
-          Orbit Desk
-        </TaskbarItem>
+      <DropdownMenuTrigger
+        render={
+          <TaskbarItem
+            className="text-slate-700 hover:bg-black/5 data-[active=true]:bg-black/5"
+            variant="label"
+          />
+        }
+      >
+        Orbit Desk
       </DropdownMenuTrigger>
       <DropdownMenuContent
         side="top"
@@ -67,13 +69,15 @@ function ProductMenu() {
 function MoreMenu() {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <TaskbarItem
-          variant="label"
-          className="text-slate-700 hover:bg-black/5 data-[active=true]:bg-black/5"
-        >
-          Extras
-        </TaskbarItem>
+      <DropdownMenuTrigger
+        render={
+          <TaskbarItem
+            className="text-slate-700 hover:bg-black/5 data-[active=true]:bg-black/5"
+            variant="label"
+          />
+        }
+      >
+        Extras
       </DropdownMenuTrigger>
       <DropdownMenuContent
         side="top"

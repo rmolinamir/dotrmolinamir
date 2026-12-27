@@ -111,10 +111,8 @@ export function createApplicationRoute(toPath: keyof FileRoutesByTo) {
       Application,
       Launcher() {
         return (
-          <LauncherPrimitive asChild>
-            <Link to={toPath}>
-              <LauncherComponent />
-            </Link>
+          <LauncherPrimitive render={<Link to={toPath} />}>
+            <LauncherComponent />
           </LauncherPrimitive>
         );
       },
