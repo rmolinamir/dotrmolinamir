@@ -78,7 +78,8 @@ export type TaskbarItemProps = Omit<ButtonProps, "variant" | "size"> & {
 
 const taskbarItemClassName = cn(
   "flex items-center justify-center gap-2 rounded-xl text-sm font-normal transition",
-  "hover:bg-muted/60 data-[active=true]:bg-muted/70",
+  "hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50",
+  "data-[active=true]:bg-muted/70",
   "focus-visible:ring-ring/50 focus-visible:ring-2 focus-visible:outline-hidden",
   "data-[taskbar-variant=icon]:h-9 data-[taskbar-variant=icon]:w-9",
   "data-[taskbar-variant=icon]:px-0",

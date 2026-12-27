@@ -118,7 +118,8 @@ function TabStripClose({
         "absolute top-1/2 right-1 size-4 -translate-y-1/2 rounded-sm",
         "text-foreground/50 transition",
         isMobile ? "opacity-100" : "opacity-0",
-        "hover:text-foreground focus-visible:opacity-100",
+        "hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50",
+        "focus-visible:opacity-100",
         "group-focus-within/tab:opacity-100 group-hover/tab:opacity-100",
         className,
       )}

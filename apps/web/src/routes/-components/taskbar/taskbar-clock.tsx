@@ -61,7 +61,12 @@ export function TaskbarClock({ className, ...props }: ClockProps) {
         <TooltipTrigger
           render={
             <DropdownMenuTrigger
-              render={<Button className="p-0" variant="ghost" />}
+              render={
+                <Button
+                  className="hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 p-0"
+                  variant="ghost"
+                />
+              }
             />
           }
         >
