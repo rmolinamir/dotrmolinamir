@@ -8,7 +8,7 @@ Completed the remaining primitive and composition migration using the official s
 
 ## Left alone
 
-Native Label, Card, Kbd, Skeleton, custom Timer, and cmdk Command (including its transitive Radix dependencies). The shared Input now mirrors BlockNote's explicit forwardRef implementation, so the separate editor adapter is no longer needed.
+Native Label, Card, Kbd, Skeleton, custom Timer, and cmdk Command (including its transitive Radix dependencies). The BlockNote-only Input adapter isolates its React 18/19 compatibility contract from shared UI.
 
 ## Behavior changes
 

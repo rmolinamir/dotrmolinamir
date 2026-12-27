@@ -1,6 +1,7 @@
 import { BlockNoteSchema } from "@blocknote/core";
 import { useCreateBlockNote } from "@blocknote/react";
 import { BlockNoteView } from "@blocknote/shadcn";
+import { forwardRef } from "react";
 
 export { FormattingToolbar } from "@blocknote/react";
 
@@ -45,6 +46,16 @@ import {
 
 const base = BlockNoteSchema.create();
 
+// BlockNote v0.58.0 derives its Input override type from its React 18/19
+// forwardRef implementation. Keep that compatibility here, not in shared UI.
+// https://github.com/TypeCellOS/BlockNote/blob/v0.58.0/packages/shadcn/src/components/ui/input.tsx
+const BlockNoteInput = forwardRef<
+  HTMLInputElement,
+  React.ComponentPropsWithoutRef<"input">
+>(function BlockNoteInput(props, ref) {
+  return <Input {...props} ref={ref} />;
+});
+
 type BlockNoteEditorProps = Omit<
   React.ComponentProps<typeof BlockNoteView>,
   "shadCNComponents"
@@ -85,7 +96,7 @@ export function BlockNoteEditor(props: BlockNoteEditorProps) {
           DropdownMenuTrigger,
         },
         Input: {
-          Input: Input,
+          Input: BlockNoteInput,
         },
         Label: {
           Label: Label,
