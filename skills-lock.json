@@ -22,8 +22,8 @@
       "sourceType": "github"
     },
     "router-core": {
-      "commit": "3a96a5b1f5212c3fa6f4ccac7d8054199f38c97f",
-      "computedHash": "a9a78c45ef9496170e11141897cf06fa3932d68a49ce1da9abf750a22066758c",
+      "commit": "ccf2ba870cf57b0260f87536491fdf6612a05a55",
+      "computedHash": "7934144f083642de0870fe0c03f0c7a856b02eda666be949d18e496ce9ba1fe6",
       "skillPath": "packages/router-core/skills/router-core/SKILL.md",
       "source": "TanStack/router",
       "sourceType": "github"
