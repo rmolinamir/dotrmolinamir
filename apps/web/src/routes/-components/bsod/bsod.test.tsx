@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import * as React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PowerButton, PowerScreen } from "../power/power";
+import { RESTART_DELAY_MS } from "../system/restart";
 import { SystemProvider, useSystem } from "../system/system-provider";
 import { BSODScreen } from "./bsod";
 
@@ -65,6 +66,10 @@ describe("BSOD restart", () => {
   beforeEach(() => {
     vi.useFakeTimers();
     navigate.mockClear();
+    navigate.mockImplementation(() => {
+      route.isNotFound = false;
+      return Promise.resolve();
+    });
     route.isNotFound = true;
   });
 
@@ -72,17 +77,36 @@ describe("BSOD restart", () => {
     vi.useRealTimers();
   });
 
-  it("starts the countdown only on the power screen", () => {
+  it("automatically advances through both five-second countdowns", () => {
     renderPowerFlow();
-    act(() => vi.advanceTimersByTime(10_000));
+    act(() => vi.advanceTimersByTime(RESTART_DELAY_MS - 1));
+    expect(screen.getByRole("button", { name: "RESTART" })).toBeTruthy();
     expect(navigate).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByRole("button", { name: "RESTART" }));
+    act(() => vi.advanceTimersByTime(1));
     expect(screen.getByRole("button", { name: "Restart now" })).toBeTruthy();
-    act(() => vi.advanceTimersByTime(9_999));
+    act(() => vi.advanceTimersByTime(RESTART_DELAY_MS - 1));
     expect(navigate).not.toHaveBeenCalled();
     act(() => vi.advanceTimersByTime(1));
     expect(navigate).toHaveBeenCalledExactlyOnceWith({ to: "/" });
+    expect(screen.getByRole("button", { name: "Shut down" })).toBeTruthy();
+  });
+
+  it("allows the BSOD button to skip only the first countdown", () => {
+    renderPowerFlow();
+    fireEvent.click(screen.getByRole("button", { name: "RESTART" }));
+    expect(screen.getByRole("button", { name: "Restart now" })).toBeTruthy();
+    expect(navigate).not.toHaveBeenCalled();
+
+    act(() => vi.advanceTimersByTime(RESTART_DELAY_MS));
+    expect(navigate).toHaveBeenCalledExactlyOnceWith({ to: "/" });
+  });
+
+  it("cleans up the first countdown when leaving the BSOD", () => {
+    const { unmount } = renderPowerFlow();
+    unmount();
+    act(() => vi.advanceTimersByTime(RESTART_DELAY_MS * 2));
+    expect(navigate).not.toHaveBeenCalled();
   });
 
   it("allows the power button to skip the countdown without restarting twice", () => {
@@ -90,7 +114,7 @@ describe("BSOD restart", () => {
     fireEvent.click(screen.getByRole("button", { name: "RESTART" }));
     fireEvent.click(screen.getByRole("button", { name: "Restart now" }));
     expect(navigate).toHaveBeenCalledExactlyOnceWith({ to: "/" });
-    act(() => vi.advanceTimersByTime(10_000));
+    act(() => vi.advanceTimersByTime(RESTART_DELAY_MS * 2));
     expect(navigate).toHaveBeenCalledTimes(1);
   });
 
@@ -98,7 +122,7 @@ describe("BSOD restart", () => {
     const { unmount } = renderPowerFlow();
     fireEvent.click(screen.getByRole("button", { name: "RESTART" }));
     unmount();
-    act(() => vi.advanceTimersByTime(10_000));
+    act(() => vi.advanceTimersByTime(RESTART_DELAY_MS * 2));
     expect(navigate).not.toHaveBeenCalled();
   });
 
@@ -106,7 +130,7 @@ describe("BSOD restart", () => {
     route.isNotFound = false;
     renderPowerFlow();
     fireEvent.click(screen.getByRole("button", { name: "Shut down" }));
-    act(() => vi.advanceTimersByTime(10_000));
+    act(() => vi.advanceTimersByTime(RESTART_DELAY_MS * 2));
     expect(screen.getByRole("button", { name: "Power on" })).toBeTruthy();
     expect(navigate).not.toHaveBeenCalled();
 
