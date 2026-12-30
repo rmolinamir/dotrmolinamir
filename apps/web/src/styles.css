@@ -42,10 +42,10 @@ code {
   --z-index-progress: calc(var(--z-progress));
 }
 
-@property --power-restart-gap {
-  syntax: "<number>";
+@property --power-restart-progress {
+  syntax: "<angle>";
   inherits: false;
-  initial-value: 1;
+  initial-value: 0deg;
 }
 
 @keyframes bsod-restart-outline {
@@ -55,8 +55,11 @@ code {
 }
 
 @keyframes power-restart-ring {
+  from {
+    --power-restart-progress: 0deg;
+  }
   to {
-    --power-restart-gap: 0;
+    --power-restart-progress: 360deg;
   }
 }
 
@@ -215,30 +218,39 @@ code {
     opacity: var(--chroma-boost-opacity);
   }
 
+  .bsod-restart-countdown[data-countdown-paused] rect {
+    animation-play-state: paused;
+  }
+
   .power-button-chroma[data-restarting]::before,
   .power-button-chroma[data-restarting]::after {
     background: conic-gradient(
-      transparent 0deg,
-      var(--chart-1) calc(24deg * var(--power-restart-gap)),
-      var(--chart-2) 64deg,
-      var(--chart-3) 104deg,
-      var(--chart-3) calc(170deg - 66deg * var(--power-restart-gap)),
-      transparent calc(170deg - 30deg * var(--power-restart-gap)),
-      transparent calc(170deg + 30deg * var(--power-restart-gap)),
-      var(--chart-4) calc(170deg + 66deg * var(--power-restart-gap)),
-      var(--chart-4) 236deg,
-      var(--chart-5) 280deg,
-      var(--chart-5) calc(360deg - 80deg * var(--power-restart-gap)),
-      transparent calc(360deg - 30deg * var(--power-restart-gap)),
-      transparent 360deg
+      var(--chart-1),
+      var(--chart-2),
+      var(--chart-3),
+      var(--chart-4),
+      var(--chart-5),
+      var(--chart-1)
     );
+    mask:
+      radial-gradient(
+        farthest-side,
+        transparent calc(100% - 3px),
+        #000 calc(100% - 2px)
+      ),
+      conic-gradient(
+        #000 0deg var(--power-restart-progress),
+        transparent var(--power-restart-progress) 360deg
+      );
+    mask-composite: intersect;
     animation:
       spin var(--chroma-speed) linear infinite,
-      power-restart-ring var(--power-restart-duration) linear forwards;
+      power-restart-ring var(--power-restart-duration) linear
+        var(--power-restart-transition) both;
 
     @media (prefers-reduced-motion: reduce) {
       animation: none;
-      --power-restart-gap: 0;
+      --power-restart-progress: 360deg;
     }
   }
 
@@ -249,5 +261,10 @@ code {
     @media (prefers-reduced-motion: reduce) {
       animation: none;
     }
+  }
+
+  .power-button-chroma[data-restarting][data-countdown-paused]::before,
+  .power-button-chroma[data-restarting][data-countdown-paused]::after {
+    animation-play-state: paused;
   }
 }
