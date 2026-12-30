@@ -16,7 +16,7 @@ export function RootLayout({
   ...props
 }: SystemLayoutProps) {
   const { isNotFound } = useNotFound();
-  const { power, boot } = useSystem();
+  const { power } = useSystem();
   const isOff = power === "off";
   const isOn = power === "on";
 
@@ -42,10 +42,7 @@ export function RootLayout({
                 "animate-screen-blackout opacity-0",
               )}
             >
-              <PowerButton
-                className="rounded-full bg-transparent!"
-                onClick={boot}
-              />
+              <PowerButton className="rounded-full bg-transparent!" />
             </PowerScreen>
           )}
         </div>
