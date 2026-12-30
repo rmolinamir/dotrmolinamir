@@ -4,9 +4,8 @@ import { useRouter } from "@tanstack/react-router";
 import { Power } from "lucide-react";
 import * as React from "react";
 import { useNotFound } from "@/hooks/use-not-found";
+import { RESTART_DELAY_MS } from "../system/restart";
 import { useSystem } from "../system/system-provider";
-
-const RESTART_DELAY_MS = 10_000;
 
 type PowerScreen = React.ComponentProps<"div">;
 
@@ -51,7 +50,9 @@ export function PowerButton({ className, ...props }: PowerButtonProps) {
     <div
       data-restarting={isNotFound ? "" : undefined}
       style={
-        { "--power-restart-duration": `${RESTART_DELAY_MS}ms` } as React.CSSProperties
+        {
+          "--power-restart-duration": `${RESTART_DELAY_MS}ms`,
+        } as React.CSSProperties
       }
       className={cn(
         "power-button-chroma transition-transform duration-200 ease-out",
@@ -80,7 +81,7 @@ export function PowerButton({ className, ...props }: PowerButtonProps) {
           role="status"
           className="sr-only motion-reduce:not-sr-only motion-reduce:absolute motion-reduce:top-full motion-reduce:mt-4 motion-reduce:w-max motion-reduce:max-w-[80vw] motion-reduce:text-center motion-reduce:text-background dark:motion-reduce:text-foreground"
         >
-          Restarting automatically in 10 seconds.
+          Restarting automatically in {RESTART_DELAY_MS / 1000} seconds.
         </span>
       )}
     </div>
