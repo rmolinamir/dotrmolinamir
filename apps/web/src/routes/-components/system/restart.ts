@@ -35,8 +35,9 @@ export function useRestartCountdown({
   }, [onComplete]);
 
   React.useEffect(() => {
-    const element = ref.current;
-    if (!enabled || !element) return;
+    const target = ref.current;
+    if (!enabled || !target) return;
+    const element = target;
 
     let remaining = durationMs + delayMs;
     let startedAt = 0;
