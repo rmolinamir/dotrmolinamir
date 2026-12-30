@@ -42,6 +42,24 @@ code {
   --z-index-progress: calc(var(--z-progress));
 }
 
+@property --power-restart-progress {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes bsod-restart-outline {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes power-restart-ring {
+  to {
+    --power-restart-progress: 360deg;
+  }
+}
+
 @keyframes tv-on {
   0% {
     opacity: 0;
@@ -153,6 +171,11 @@ code {
     --chroma-opacity: 0.7;
     --chroma-brightness: 1;
     --chroma-boost-opacity: 0;
+    --chroma-ring: radial-gradient(
+      farthest-side,
+      transparent calc(100% - 3px),
+      #000 calc(100% - 2px)
+    );
   }
 
   .power-button-chroma::before,
@@ -175,16 +198,8 @@ code {
       transparent 360deg
     );
     animation: spin var(--chroma-speed) linear infinite;
-    -webkit-mask: radial-gradient(
-      farthest-side,
-      transparent calc(100% - 3px),
-      #000 calc(100% - 2px)
-    );
-    mask: radial-gradient(
-      farthest-side,
-      transparent calc(100% - 3px),
-      #000 calc(100% - 2px)
-    );
+    -webkit-mask: var(--chroma-ring);
+    mask: var(--chroma-ring);
     opacity: var(--chroma-opacity);
     filter: brightness(var(--chroma-brightness));
     transition:
@@ -195,5 +210,46 @@ code {
   .power-button-chroma::after {
     animation: spin-reverse 2.2s linear infinite;
     opacity: var(--chroma-boost-opacity);
+  }
+
+  /* The colors stay still while two opposite arcs turn over them and close. */
+  .power-button-chroma[data-restarting]::before {
+    --power-restart-turn: var(--power-restart-progress);
+    --power-restart-arc: calc(var(--power-restart-progress) / 2);
+    /* Soft ends like the regular ring, which sharpen as the gaps close. */
+    --power-restart-fade: min(
+      40deg,
+      calc(var(--power-restart-arc) / 2),
+      calc(180deg - var(--power-restart-arc))
+    );
+    background: conic-gradient(
+      var(--chart-1),
+      var(--chart-2),
+      var(--chart-3),
+      var(--chart-4),
+      var(--chart-5),
+      var(--chart-1)
+    );
+    mask:
+      var(--chroma-ring),
+      repeating-conic-gradient(
+        from var(--power-restart-turn),
+        transparent 0deg,
+        #000 var(--power-restart-fade),
+        #000 calc(var(--power-restart-arc) - var(--power-restart-fade)),
+        transparent var(--power-restart-arc) 180deg
+      );
+    mask-composite: intersect;
+    /* Starts once animate-power-off is done. */
+    animation: power-restart-ring 2.5s linear 420ms both
+      var(--power-restart-state, running);
+
+    @media (prefers-reduced-motion: reduce) {
+      --power-restart-turn: 0deg;
+    }
+  }
+
+  .power-button-chroma[data-restarting]::after {
+    content: none;
   }
 }

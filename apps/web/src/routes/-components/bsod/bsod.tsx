@@ -44,23 +44,48 @@ export function BSODScreen() {
         </Shader>
       </ClientOnly>
 
-      <div className="relative mx-auto flex w-full max-w-2xl flex-col gap-6 px-6 text-left font-mono">
+      <div className="group relative mx-auto flex w-full max-w-2xl flex-col gap-6 px-6 text-left font-mono">
         <div>
           <Frown className="size-12" />
         </div>
         <div className="space-y-2 leading-relaxed text-[#f1f6ff] [text-shadow:0_1px_0_rgba(0,0,0,0.35)]">
-          <p>Your PC ran into a problem and needs to restart.</p>
+          <p>
+            Your PC ran into a problem and needs to restart. We'll restart it
+            for you.
+          </p>
           <code>
             ERROR: <b>YOU_ARE_ABSOLUTELY_RIGHT</b>
           </code>
         </div>
-        <Button
-          onClick={shutdown}
-          variant="ghost"
-          className="w-fit border border-[#f1f6ff]! text-lg font-medium text-[#f1f6ff]! underline underline-offset-4 opacity-90 transition hover:bg-[#f1f6ff]! hover:text-[#0b2ea3]!"
-        >
-          RESTART
-        </Button>
+        <div className="relative w-fit">
+          <Button
+            onClick={shutdown}
+            variant="ghost"
+            className="border border-[#f1f6ff]/40! text-lg font-medium text-[#f1f6ff]! underline underline-offset-4 opacity-90 transition hover:bg-[#f1f6ff]! hover:text-[#0b2ea3]!"
+          >
+            RESTART
+          </Button>
+          {/* Starting before hydration could miss the end of the countdown. */}
+          <ClientOnly>
+            <svg
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 size-full overflow-visible"
+            >
+              <rect
+                width="100%"
+                height="100%"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                pathLength="1"
+                strokeDasharray="1"
+                strokeDashoffset="1"
+                className="animate-[bsod-restart-outline_4s_linear_forwards] group-focus-within:[animation-play-state:paused] group-hover:[animation-play-state:paused]"
+                onAnimationEnd={shutdown}
+              />
+            </svg>
+          </ClientOnly>
+        </div>
       </div>
     </div>
   );
