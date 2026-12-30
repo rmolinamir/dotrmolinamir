@@ -241,7 +241,8 @@ code {
       );
     mask-composite: intersect;
     /* Starts once animate-power-off is done. */
-    animation: power-restart-ring 2.5s linear 420ms both;
+    animation: power-restart-ring 2.5s linear 420ms both
+      var(--power-restart-state, running);
 
     @media (prefers-reduced-motion: reduce) {
       --power-restart-turn: 0deg;

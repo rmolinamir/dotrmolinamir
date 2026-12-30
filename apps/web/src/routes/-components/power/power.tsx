@@ -47,6 +47,7 @@ export function PowerButton({ className, ...props }: PowerButtonProps) {
         "hover:drop-shadow-[0_0_12px_var(--chart-5)]",
         "hover:[--chroma-opacity:1] hover:[--chroma-speed:2.2s]",
         "hover:[--chroma-boost-opacity:0.7] hover:[--chroma-brightness:1.15]",
+        "focus-within:[--power-restart-state:paused] hover:[--power-restart-state:paused]",
       )}
     >
       <Button
