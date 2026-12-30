@@ -42,6 +42,15 @@ code {
   --z-index-progress: calc(var(--z-progress));
 }
 
+@keyframes bsod-restart-ring {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
 @keyframes tv-on {
   0% {
     opacity: 0;
