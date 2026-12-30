@@ -1,7 +1,6 @@
 import { Button } from "@acme/ui/components/button";
-import { ClientOnly, useRouter } from "@tanstack/react-router";
+import { ClientOnly } from "@tanstack/react-router";
 import { Frown } from "lucide-react";
-import * as React from "react";
 import {
   CRTScreen,
   DotGrid,
@@ -12,23 +11,8 @@ import {
 } from "shaders/react";
 import { useSystem } from "../system/system-provider";
 
-const RESTART_DELAY_MS = 10_000;
-
 export function BSODScreen() {
-  const { viewportAspect } = useSystem();
-  const router = useRouter();
-  const restarting = React.useRef(false);
-  const restart = React.useCallback(() => {
-    if (restarting.current) return;
-    restarting.current = true;
-    void router.navigate({ reloadDocument: true, replace: true, to: "/" });
-  }, [router]);
-
-  React.useEffect(() => {
-    const timeout = window.setTimeout(restart, RESTART_DELAY_MS);
-    return () => window.clearTimeout(timeout);
-  }, [restart]);
-
+  const { shutdown, viewportAspect } = useSystem();
   const vignetteRadius =
     0.33 * Math.min(1.4, Math.max(1, viewportAspect / (16 / 9)));
 
@@ -61,48 +45,17 @@ export function BSODScreen() {
       </ClientOnly>
 
       <div className="relative mx-auto flex w-full max-w-2xl flex-col gap-6 px-6 text-left font-mono">
-        <div className="relative flex size-16 items-center justify-center">
-          <Frown aria-hidden="true" className="size-12" />
-          <svg
-            aria-hidden="true"
-            className="absolute inset-0 size-full -rotate-90"
-            viewBox="0 0 64 64"
-          >
-            <circle
-              cx="32"
-              cy="32"
-              r="30"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              className="opacity-25"
-            />
-            <circle
-              cx="32"
-              cy="32"
-              r="30"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              pathLength="1"
-              strokeDasharray="1"
-              className="motion-safe:animate-[bsod-restart-ring_linear_forwards]"
-              style={{ animationDuration: `${RESTART_DELAY_MS}ms` }}
-            />
-          </svg>
+        <div>
+          <Frown className="size-12" />
         </div>
         <div className="space-y-2 leading-relaxed text-[#f1f6ff] [text-shadow:0_1px_0_rgba(0,0,0,0.35)]">
           <p>Your PC ran into a problem and needs to restart.</p>
-          <p role="status" className="sr-only motion-reduce:not-sr-only">
-            Restarting automatically. Select Restart to restart now.
-          </p>
           <code>
             ERROR: <b>YOU_ARE_ABSOLUTELY_RIGHT</b>
           </code>
         </div>
         <Button
-          onClick={restart}
+          onClick={shutdown}
           variant="ghost"
           className="w-fit border border-[#f1f6ff]! text-lg font-medium text-[#f1f6ff]! underline underline-offset-4 opacity-90 transition hover:bg-[#f1f6ff]! hover:text-[#0b2ea3]!"
         >
