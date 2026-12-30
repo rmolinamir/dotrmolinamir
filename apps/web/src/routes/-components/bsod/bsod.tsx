@@ -9,21 +9,10 @@ import {
   Shatter,
   SolidColor,
 } from "shaders/react";
-import {
-  BSOD_RESTART_DELAY_MS,
-  useRestartCountdown,
-} from "../system/restart";
 import { useSystem } from "../system/system-provider";
 
 export function BSODScreen() {
-  const { power, shutdown, viewportAspect } = useSystem();
-
-  const { complete, ref } = useRestartCountdown({
-    durationMs: BSOD_RESTART_DELAY_MS,
-    enabled: power === "on",
-    onComplete: shutdown,
-  });
-
+  const { shutdown, viewportAspect } = useSystem();
   const vignetteRadius =
     0.33 * Math.min(1.4, Math.max(1, viewportAspect / (16 / 9)));
 
@@ -55,48 +44,47 @@ export function BSODScreen() {
         </Shader>
       </ClientOnly>
 
-      <div className="relative mx-auto flex w-full max-w-2xl flex-col gap-6 px-6 text-left font-mono">
+      <div className="group relative mx-auto flex w-full max-w-2xl flex-col gap-6 px-6 text-left font-mono">
         <div>
           <Frown className="size-12" />
         </div>
         <div className="space-y-2 leading-relaxed text-[#f1f6ff] [text-shadow:0_1px_0_rgba(0,0,0,0.35)]">
-          <p>Your PC ran into a problem and needs to restart.</p>
+          <p>
+            Your PC ran into a problem and needs to restart. We'll restart it
+            for you.
+          </p>
           <code>
             ERROR: <b>YOU_ARE_ABSOLUTELY_RIGHT</b>
           </code>
         </div>
-        <div ref={ref} className="bsod-restart-countdown relative w-fit">
+        <div className="relative w-fit">
           <Button
-            disabled={power !== "on"}
-            onClick={complete}
+            onClick={shutdown}
             variant="ghost"
             className="border border-[#f1f6ff]/40! text-lg font-medium text-[#f1f6ff]! underline underline-offset-4 opacity-90 transition hover:bg-[#f1f6ff]! hover:text-[#0b2ea3]!"
           >
             RESTART
           </Button>
-          <svg
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 size-full overflow-visible motion-reduce:hidden"
-          >
-            <rect
-              width="100%"
-              height="100%"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              pathLength="1"
-              strokeDasharray="1"
-              strokeDashoffset="1"
-              className="animate-[bsod-restart-outline_linear_forwards]"
-              style={{ animationDuration: `${BSOD_RESTART_DELAY_MS}ms` }}
-            />
-          </svg>
-          <span
-            role="status"
-            className="sr-only motion-reduce:not-sr-only motion-reduce:mt-2 motion-reduce:block"
-          >
-            Restarting automatically after a short period of inactivity.
-          </span>
+          {/* Starting before hydration could miss the end of the countdown. */}
+          <ClientOnly>
+            <svg
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 size-full overflow-visible"
+            >
+              <rect
+                width="100%"
+                height="100%"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                pathLength="1"
+                strokeDasharray="1"
+                strokeDashoffset="1"
+                className="animate-[bsod-restart-outline_4s_linear_forwards] group-focus-within:[animation-play-state:paused] group-hover:[animation-play-state:paused]"
+                onAnimationEnd={shutdown}
+              />
+            </svg>
+          </ClientOnly>
         </div>
       </div>
     </div>

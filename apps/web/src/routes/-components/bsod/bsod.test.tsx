@@ -1,32 +1,20 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import * as React from "react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { PowerButton, PowerScreen } from "../power/power";
-import {
-  BSOD_RESTART_DELAY_MS,
-  POWER_RESTART_DELAY_MS,
-  POWER_RESTART_TRANSITION_MS,
-  RESTART_IDLE_MS,
-} from "../system/restart";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { PowerButton } from "../power/power";
 import { SystemProvider, useSystem } from "../system/system-provider";
 import { BSODScreen } from "./bsod";
 
 const { navigate, route } = vi.hoisted(() => ({
-  navigate: vi.fn().mockResolvedValue(undefined),
+  navigate: vi.fn(),
   route: { isNotFound: true },
 }));
 
-vi.mock("@tanstack/react-router", async (importOriginal) => {
-  const router = { navigate };
-  return {
-    ...(await importOriginal<typeof import("@tanstack/react-router")>()),
-    useRouter: () => router,
-  };
-});
-
-vi.mock("@/hooks/use-not-found", () => ({
-  useNotFound: () => route,
+vi.mock("@tanstack/react-router", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@tanstack/react-router")>()),
+  useRouter: () => ({ navigate }),
 }));
+
+vi.mock("@/hooks/use-not-found", () => ({ useNotFound: () => route }));
 
 vi.mock("shaders/react", () => ({
   CRTScreen: () => null,
@@ -39,18 +27,9 @@ vi.mock("shaders/react", () => ({
 
 function PowerFlow() {
   const { power, shutdown } = useSystem();
-
-  if (power === "off") {
-    return (
-      <PowerScreen>
-        <PowerButton />
-      </PowerScreen>
-    );
-  }
-
-  return route.isNotFound ? (
-    <BSODScreen />
-  ) : (
+  if (power === "off") return <PowerButton />;
+  if (route.isNotFound) return <BSODScreen />;
+  return (
     <button type="button" onClick={shutdown}>
       Shut down
     </button>
@@ -58,141 +37,67 @@ function PowerFlow() {
 }
 
 function renderPowerFlow() {
-  return render(
-    <React.StrictMode>
-      <SystemProvider>
-        <PowerFlow />
-      </SystemProvider>
-    </React.StrictMode>,
-  );
+  return render(<PowerFlow />, { wrapper: SystemProvider });
 }
 
-const POWER_SCREEN_DELAY_MS =
-  POWER_RESTART_DELAY_MS + POWER_RESTART_TRANSITION_MS;
-const FULL_RESTART_DELAY_MS = BSOD_RESTART_DELAY_MS + POWER_SCREEN_DELAY_MS;
+function getButton(name: string) {
+  return screen.getByRole("button", { name });
+}
+
+// jsdom has no AnimationEvent, so React listens for the prefixed event instead.
+function endAnimation(element: Element) {
+  fireEvent(element, new Event("webkitAnimationEnd", { bubbles: true }));
+}
 
 describe("BSOD restart", () => {
+  let finishNavigation: () => void;
+
   beforeEach(() => {
-    vi.useFakeTimers();
-    navigate.mockClear();
-    navigate.mockImplementation(() => {
-      route.isNotFound = false;
-      return Promise.resolve();
-    });
     route.isNotFound = true;
+    navigate.mockReset().mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          finishNavigation = () => {
+            route.isNotFound = false;
+            resolve();
+          };
+        }),
+    );
   });
 
-  afterEach(() => {
-    vi.useRealTimers();
+  it("restarts by itself when both countdowns end", async () => {
+    const { container } = renderPowerFlow();
+    const outline = container.querySelector("rect");
+    if (!outline) throw new Error("Missing the countdown outline.");
+
+    endAnimation(outline);
+    endAnimation(getButton("Restart now"));
+    expect(navigate).toHaveBeenCalledExactlyOnceWith({
+      replace: true,
+      to: "/",
+    });
+
+    await act(async () => finishNavigation());
+    expect(getButton("Shut down")).toBeTruthy();
   });
 
-  it("automatically advances through both countdowns", () => {
+  it("skips both countdowns on click and stays off until home is ready", async () => {
     renderPowerFlow();
-    act(() => vi.advanceTimersByTime(BSOD_RESTART_DELAY_MS - 1));
-    expect(screen.getByRole("button", { name: "RESTART" })).toBeTruthy();
-    expect(navigate).not.toHaveBeenCalled();
+    fireEvent.click(getButton("RESTART"));
+    fireEvent.click(getButton("Restart now"));
+    expect(navigate).toHaveBeenCalledOnce();
+    expect(getButton("Restart now")).toBeTruthy();
 
-    act(() => vi.advanceTimersByTime(1));
-    expect(screen.getByRole("button", { name: "Restart now" })).toBeTruthy();
-    act(() => vi.advanceTimersByTime(POWER_SCREEN_DELAY_MS - 1));
-    expect(navigate).not.toHaveBeenCalled();
-    act(() => vi.advanceTimersByTime(1));
-    expect(navigate).toHaveBeenCalledExactlyOnceWith({ to: "/" });
-    expect(screen.getByRole("button", { name: "Shut down" })).toBeTruthy();
+    await act(async () => finishNavigation());
+    expect(getButton("Shut down")).toBeTruthy();
   });
 
-  it("allows the BSOD button to skip only the first countdown", () => {
-    renderPowerFlow();
-    fireEvent.click(screen.getByRole("button", { name: "RESTART" }));
-    expect(screen.getByRole("button", { name: "Restart now" })).toBeTruthy();
-    expect(navigate).not.toHaveBeenCalled();
-
-    act(() => vi.advanceTimersByTime(POWER_SCREEN_DELAY_MS));
-    expect(navigate).toHaveBeenCalledExactlyOnceWith({ to: "/" });
-  });
-
-  it("pauses the BSOD countdown on activity and resumes without losing progress", () => {
-    renderPowerFlow();
-    const button = screen.getByRole("button", { name: "RESTART" });
-    const countdown = button.closest(".bsod-restart-countdown");
-
-    act(() => vi.advanceTimersByTime(BSOD_RESTART_DELAY_MS - 500));
-    fireEvent.pointerMove(window);
-    expect(countdown?.hasAttribute("data-countdown-paused")).toBe(true);
-
-    act(() => vi.advanceTimersByTime(RESTART_IDLE_MS - 1));
-    fireEvent.keyDown(window, { key: "Tab" });
-    act(() => vi.advanceTimersByTime(RESTART_IDLE_MS - 1));
-    expect(countdown?.hasAttribute("data-countdown-paused")).toBe(true);
-    expect(screen.getByRole("button", { name: "RESTART" })).toBeTruthy();
-
-    act(() => vi.advanceTimersByTime(1));
-    expect(countdown?.hasAttribute("data-countdown-paused")).toBe(false);
-    act(() => vi.advanceTimersByTime(499));
-    expect(screen.getByRole("button", { name: "RESTART" })).toBeTruthy();
-
-    act(() => vi.advanceTimersByTime(1));
-    expect(screen.getByRole("button", { name: "Restart now" })).toBeTruthy();
-    expect(navigate).not.toHaveBeenCalled();
-  });
-
-  it("pauses the power ring and resumes from the same progress", () => {
-    renderPowerFlow();
-    fireEvent.click(screen.getByRole("button", { name: "RESTART" }));
-    const button = screen.getByRole("button", { name: "Restart now" });
-    const countdown = button.closest(".power-button-chroma");
-
-    act(() => vi.advanceTimersByTime(POWER_SCREEN_DELAY_MS - 300));
-    fireEvent.wheel(window);
-    expect(countdown?.hasAttribute("data-countdown-paused")).toBe(true);
-
-    act(() => vi.advanceTimersByTime(RESTART_IDLE_MS));
-    expect(countdown?.hasAttribute("data-countdown-paused")).toBe(false);
-    act(() => vi.advanceTimersByTime(299));
-    expect(navigate).not.toHaveBeenCalled();
-
-    act(() => vi.advanceTimersByTime(1));
-    expect(navigate).toHaveBeenCalledExactlyOnceWith({ to: "/" });
-  });
-
-  it("cleans up the first countdown when leaving the BSOD", () => {
-    const { unmount } = renderPowerFlow();
-    fireEvent.pointerMove(window);
-    unmount();
-    act(() => vi.advanceTimersByTime(FULL_RESTART_DELAY_MS + RESTART_IDLE_MS));
-    expect(navigate).not.toHaveBeenCalled();
-  });
-
-  it("allows the power button to skip the countdown without restarting twice", () => {
-    renderPowerFlow();
-    fireEvent.pointerMove(window);
-    fireEvent.click(screen.getByRole("button", { name: "RESTART" }));
-    fireEvent.pointerDown(window);
-    fireEvent.click(screen.getByRole("button", { name: "Restart now" }));
-    expect(navigate).toHaveBeenCalledExactlyOnceWith({ to: "/" });
-    act(() => vi.advanceTimersByTime(FULL_RESTART_DELAY_MS));
-    expect(navigate).toHaveBeenCalledTimes(1);
-  });
-
-  it("cancels the countdown when leaving the power screen", () => {
-    const { unmount } = renderPowerFlow();
-    fireEvent.click(screen.getByRole("button", { name: "RESTART" }));
-    fireEvent.pointerMove(window);
-    unmount();
-    act(() => vi.advanceTimersByTime(FULL_RESTART_DELAY_MS + RESTART_IDLE_MS));
-    expect(navigate).not.toHaveBeenCalled();
-  });
-
-  it("keeps ordinary shutdowns off until the power button is pressed", () => {
+  it("boots without navigating after an ordinary shutdown", () => {
     route.isNotFound = false;
     renderPowerFlow();
-    fireEvent.click(screen.getByRole("button", { name: "Shut down" }));
-    act(() => vi.advanceTimersByTime(FULL_RESTART_DELAY_MS));
-    expect(screen.getByRole("button", { name: "Power on" })).toBeTruthy();
-    expect(navigate).not.toHaveBeenCalled();
-
-    fireEvent.click(screen.getByRole("button", { name: "Power on" }));
-    expect(screen.getByRole("button", { name: "Shut down" })).toBeTruthy();
+    fireEvent.click(getButton("Shut down"));
+    fireEvent.click(getButton("Power on"));
+    expect(getButton("Shut down")).toBeTruthy();
     expect(navigate).not.toHaveBeenCalled();
   });
 });

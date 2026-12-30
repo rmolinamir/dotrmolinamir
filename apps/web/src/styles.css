@@ -55,9 +55,6 @@ code {
 }
 
 @keyframes power-restart-ring {
-  from {
-    --power-restart-progress: 0deg;
-  }
   to {
     --power-restart-progress: 360deg;
   }
@@ -218,53 +215,20 @@ code {
     opacity: var(--chroma-boost-opacity);
   }
 
-  .bsod-restart-countdown[data-countdown-paused] rect {
-    animation-play-state: paused;
-  }
-
-  .power-button-chroma[data-restarting]::before,
-  .power-button-chroma[data-restarting]::after {
+  .power-button-chroma[data-restarting]::before {
     background: conic-gradient(
       var(--chart-1),
       var(--chart-2),
       var(--chart-3),
       var(--chart-4),
-      var(--chart-5),
-      var(--chart-1)
+      var(--chart-5) var(--power-restart-progress),
+      transparent 0
     );
-    mask:
-      radial-gradient(
-        farthest-side,
-        transparent calc(100% - 3px),
-        #000 calc(100% - 2px)
-      ),
-      conic-gradient(
-        #000 0deg var(--power-restart-progress),
-        transparent var(--power-restart-progress) 360deg
-      );
-    mask-composite: intersect;
-    animation:
-      spin var(--chroma-speed) linear infinite,
-      power-restart-ring var(--power-restart-duration) linear
-        var(--power-restart-transition) both;
-
-    @media (prefers-reduced-motion: reduce) {
-      animation: none;
-      --power-restart-progress: 360deg;
-    }
+    /* Starts once animate-power-off is done. */
+    animation: power-restart-ring 2.5s linear 420ms both;
   }
 
   .power-button-chroma[data-restarting]::after {
-    animation-name: spin-reverse, power-restart-ring;
-    animation-duration: 2.2s, var(--power-restart-duration);
-
-    @media (prefers-reduced-motion: reduce) {
-      animation: none;
-    }
-  }
-
-  .power-button-chroma[data-restarting][data-countdown-paused]::before,
-  .power-button-chroma[data-restarting][data-countdown-paused]::after {
-    animation-play-state: paused;
+    content: none;
   }
 }
