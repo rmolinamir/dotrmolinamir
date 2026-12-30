@@ -42,12 +42,18 @@ code {
   --z-index-progress: calc(var(--z-progress));
 }
 
-@keyframes bsod-restart-ring {
+@property --power-restart-progress {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes power-restart-ring {
   from {
-    stroke-dashoffset: 1;
+    --power-restart-progress: 0deg;
   }
   to {
-    stroke-dashoffset: 0;
+    --power-restart-progress: 360deg;
   }
 }
 
@@ -204,5 +210,39 @@ code {
   .power-button-chroma::after {
     animation: spin-reverse 2.2s linear infinite;
     opacity: var(--chroma-boost-opacity);
+  }
+
+  .power-button-chroma[data-restarting]::before {
+    background: conic-gradient(
+      var(--chart-1),
+      var(--chart-2),
+      var(--chart-3),
+      var(--chart-4),
+      var(--chart-5),
+      var(--chart-1)
+    );
+    mask:
+      radial-gradient(
+        farthest-side,
+        transparent calc(100% - 3px),
+        #000 calc(100% - 2px)
+      ),
+      conic-gradient(
+        #000 0deg var(--power-restart-progress),
+        transparent var(--power-restart-progress) 360deg
+      );
+    mask-composite: intersect;
+    animation: power-restart-ring var(--power-restart-duration) linear forwards;
+    opacity: 0.9;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+      --power-restart-progress: 360deg;
+    }
+  }
+
+  .power-button-chroma[data-restarting]::after {
+    animation: none;
+    opacity: 0;
   }
 }
