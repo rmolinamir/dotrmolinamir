@@ -215,6 +215,13 @@ code {
   /* The colors stay still while two opposite arcs turn over them and close. */
   .power-button-chroma[data-restarting]::before {
     --power-restart-turn: var(--power-restart-progress);
+    --power-restart-arc: calc(var(--power-restart-progress) / 2);
+    /* Soft ends like the regular ring, which sharpen as the gaps close. */
+    --power-restart-fade: min(
+      40deg,
+      calc(var(--power-restart-arc) / 2),
+      calc(180deg - var(--power-restart-arc))
+    );
     background: conic-gradient(
       var(--chart-1),
       var(--chart-2),
@@ -227,8 +234,10 @@ code {
       var(--chroma-ring),
       repeating-conic-gradient(
         from var(--power-restart-turn),
-        #000 0 calc(var(--power-restart-progress) / 2),
-        transparent 0 180deg
+        transparent 0deg,
+        #000 var(--power-restart-fade),
+        #000 calc(var(--power-restart-arc) - var(--power-restart-fade)),
+        transparent var(--power-restart-arc) 180deg
       );
     mask-composite: intersect;
     /* Starts once animate-power-off is done. */
