@@ -1,7 +1,6 @@
 import { Button } from "@acme/ui/components/button";
 import { ClientOnly } from "@tanstack/react-router";
 import { Frown } from "lucide-react";
-import * as React from "react";
 import {
   CRTScreen,
   DotGrid,
@@ -10,17 +9,20 @@ import {
   Shatter,
   SolidColor,
 } from "shaders/react";
-import { RESTART_DELAY_MS } from "../system/restart";
+import {
+  BSOD_RESTART_DELAY_MS,
+  useRestartCountdown,
+} from "../system/restart";
 import { useSystem } from "../system/system-provider";
 
 export function BSODScreen() {
   const { power, shutdown, viewportAspect } = useSystem();
 
-  React.useEffect(() => {
-    if (power !== "on") return;
-    const timeout = window.setTimeout(shutdown, RESTART_DELAY_MS);
-    return () => window.clearTimeout(timeout);
-  }, [power, shutdown]);
+  const { complete, ref } = useRestartCountdown({
+    durationMs: BSOD_RESTART_DELAY_MS,
+    enabled: power === "on",
+    onComplete: shutdown,
+  });
 
   const vignetteRadius =
     0.33 * Math.min(1.4, Math.max(1, viewportAspect / (16 / 9)));
@@ -63,10 +65,10 @@ export function BSODScreen() {
             ERROR: <b>YOU_ARE_ABSOLUTELY_RIGHT</b>
           </code>
         </div>
-        <div className="relative w-fit">
+        <div ref={ref} className="bsod-restart-countdown relative w-fit">
           <Button
             disabled={power !== "on"}
-            onClick={shutdown}
+            onClick={complete}
             variant="ghost"
             className="border border-[#f1f6ff]/40! text-lg font-medium text-[#f1f6ff]! underline underline-offset-4 opacity-90 transition hover:bg-[#f1f6ff]! hover:text-[#0b2ea3]!"
           >
@@ -86,14 +88,14 @@ export function BSODScreen() {
               strokeDasharray="1"
               strokeDashoffset="1"
               className="animate-[bsod-restart-outline_linear_forwards]"
-              style={{ animationDuration: `${RESTART_DELAY_MS}ms` }}
+              style={{ animationDuration: `${BSOD_RESTART_DELAY_MS}ms` }}
             />
           </svg>
           <span
             role="status"
             className="sr-only motion-reduce:not-sr-only motion-reduce:mt-2 motion-reduce:block"
           >
-            Restarting automatically in {RESTART_DELAY_MS / 1000} seconds.
+            Restarting automatically after a short period of inactivity.
           </span>
         </div>
       </div>
