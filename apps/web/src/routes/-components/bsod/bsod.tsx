@@ -50,7 +50,6 @@ export function BSODScreen() {
         </div>
         <div className="space-y-2 leading-relaxed text-[#f1f6ff] [text-shadow:0_1px_0_rgba(0,0,0,0.35)]">
           <p>Your PC ran into a problem and needs to restart.</p>
-          <p>If you call a support person, give them this info:</p>
           <code>
             ERROR: <b>YOU_ARE_ABSOLUTELY_RIGHT</b>
           </code>
@@ -60,7 +59,7 @@ export function BSODScreen() {
           variant="ghost"
           className="w-fit border border-[#f1f6ff]! text-lg font-medium text-[#f1f6ff]! underline underline-offset-4 opacity-90 transition hover:bg-[#f1f6ff]! hover:text-[#0b2ea3]!"
         >
-          SHUT DOWN
+          RESTART
         </Button>
       </div>
     </div>
