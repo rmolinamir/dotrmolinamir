@@ -4,7 +4,11 @@ import { useRouter } from "@tanstack/react-router";
 import { Power } from "lucide-react";
 import * as React from "react";
 import { useNotFound } from "@/hooks/use-not-found";
-import { RESTART_DELAY_MS } from "../system/restart";
+import {
+  POWER_RESTART_DELAY_MS,
+  POWER_RESTART_TRANSITION_MS,
+  useRestartCountdown,
+} from "../system/restart";
 import { useSystem } from "../system/system-provider";
 
 type PowerScreen = React.ComponentProps<"div">;
@@ -40,18 +44,21 @@ export function PowerButton({ className, ...props }: PowerButtonProps) {
     if (isNotFound) void router.navigate({ to: "/" });
   }, [boot, isNotFound, router]);
 
-  React.useEffect(() => {
-    if (!isNotFound) return;
-    const timeout = window.setTimeout(powerOn, RESTART_DELAY_MS);
-    return () => window.clearTimeout(timeout);
-  }, [isNotFound, powerOn]);
+  const { complete, ref } = useRestartCountdown({
+    delayMs: POWER_RESTART_TRANSITION_MS,
+    durationMs: POWER_RESTART_DELAY_MS,
+    enabled: isNotFound,
+    onComplete: powerOn,
+  });
 
   return (
     <div
+      ref={ref}
       data-restarting={isNotFound ? "" : undefined}
       style={
         {
-          "--power-restart-duration": `${RESTART_DELAY_MS}ms`,
+          "--power-restart-duration": `${POWER_RESTART_DELAY_MS}ms`,
+          "--power-restart-transition": `${POWER_RESTART_TRANSITION_MS}ms`,
         } as React.CSSProperties
       }
       className={cn(
@@ -71,7 +78,7 @@ export function PowerButton({ className, ...props }: PowerButtonProps) {
           className,
         )}
         aria-label={isNotFound ? "Restart now" : "Power on"}
-        onClick={powerOn}
+        onClick={complete}
         {...props}
       >
         <Power className="size-22" />
@@ -81,7 +88,7 @@ export function PowerButton({ className, ...props }: PowerButtonProps) {
           role="status"
           className="sr-only motion-reduce:not-sr-only motion-reduce:absolute motion-reduce:top-full motion-reduce:mt-4 motion-reduce:w-max motion-reduce:max-w-[80vw] motion-reduce:text-center motion-reduce:text-background dark:motion-reduce:text-foreground"
         >
-          Restarting automatically in {RESTART_DELAY_MS / 1000} seconds.
+          Restarting automatically after a short period of inactivity.
         </span>
       )}
     </div>
