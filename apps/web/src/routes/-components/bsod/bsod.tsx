@@ -49,10 +49,7 @@ export function BSODScreen() {
           <Frown className="size-12" />
         </div>
         <div className="space-y-2 leading-relaxed text-[#f1f6ff] [text-shadow:0_1px_0_rgba(0,0,0,0.35)]">
-          <p>
-            Your PC ran into a problem and needs to restart. We'll restart it
-            for you.
-          </p>
+          <p>Your PC ran into a problem and needs to restart.</p>
           <code>
             ERROR: <b>YOU_ARE_ABSOLUTELY_RIGHT</b>
           </code>
