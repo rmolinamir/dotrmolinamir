@@ -1,6 +1,7 @@
 import { Button } from "@acme/ui/components/button";
 import { ClientOnly } from "@tanstack/react-router";
 import { Frown } from "lucide-react";
+import * as React from "react";
 import {
   CRTScreen,
   DotGrid,
@@ -9,10 +10,18 @@ import {
   Shatter,
   SolidColor,
 } from "shaders/react";
+import { RESTART_DELAY_MS } from "../system/restart";
 import { useSystem } from "../system/system-provider";
 
 export function BSODScreen() {
-  const { shutdown, viewportAspect } = useSystem();
+  const { power, shutdown, viewportAspect } = useSystem();
+
+  React.useEffect(() => {
+    if (power !== "on") return;
+    const timeout = window.setTimeout(shutdown, RESTART_DELAY_MS);
+    return () => window.clearTimeout(timeout);
+  }, [power, shutdown]);
+
   const vignetteRadius =
     0.33 * Math.min(1.4, Math.max(1, viewportAspect / (16 / 9)));
 
@@ -54,13 +63,39 @@ export function BSODScreen() {
             ERROR: <b>YOU_ARE_ABSOLUTELY_RIGHT</b>
           </code>
         </div>
-        <Button
-          onClick={shutdown}
-          variant="ghost"
-          className="w-fit border border-[#f1f6ff]! text-lg font-medium text-[#f1f6ff]! underline underline-offset-4 opacity-90 transition hover:bg-[#f1f6ff]! hover:text-[#0b2ea3]!"
-        >
-          RESTART
-        </Button>
+        <div className="relative w-fit">
+          <Button
+            disabled={power !== "on"}
+            onClick={shutdown}
+            variant="ghost"
+            className="border border-[#f1f6ff]/40! text-lg font-medium text-[#f1f6ff]! underline underline-offset-4 opacity-90 transition hover:bg-[#f1f6ff]! hover:text-[#0b2ea3]!"
+          >
+            RESTART
+          </Button>
+          <svg
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 size-full overflow-visible motion-reduce:hidden"
+          >
+            <rect
+              width="100%"
+              height="100%"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              pathLength="1"
+              strokeDasharray="1"
+              strokeDashoffset="1"
+              className="animate-[bsod-restart-outline_linear_forwards]"
+              style={{ animationDuration: `${RESTART_DELAY_MS}ms` }}
+            />
+          </svg>
+          <span
+            role="status"
+            className="sr-only motion-reduce:not-sr-only motion-reduce:mt-2 motion-reduce:block"
+          >
+            Restarting automatically in {RESTART_DELAY_MS / 1000} seconds.
+          </span>
+        </div>
       </div>
     </div>
   );
