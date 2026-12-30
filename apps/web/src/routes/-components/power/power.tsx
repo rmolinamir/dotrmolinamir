@@ -2,7 +2,11 @@ import { Button } from "@acme/ui/components/button";
 import { cn } from "@acme/ui/lib/utils";
 import { useRouter } from "@tanstack/react-router";
 import { Power } from "lucide-react";
+import * as React from "react";
 import { useNotFound } from "@/hooks/use-not-found";
+import { useSystem } from "../system/system-provider";
+
+const RESTART_DELAY_MS = 10_000;
 
 type PowerScreen = React.ComponentProps<"div">;
 
@@ -19,18 +23,36 @@ export function PowerScreen({ className, ...props }: PowerScreen) {
   );
 }
 
-type PowerButtonProps = Omit<React.ComponentProps<typeof Button>, "children">;
+type PowerButtonProps = Omit<
+  React.ComponentProps<typeof Button>,
+  "children" | "onClick"
+>;
 
-export function PowerButton({
-  className,
-  onClick,
-  ...props
-}: PowerButtonProps) {
+export function PowerButton({ className, ...props }: PowerButtonProps) {
   const { isNotFound } = useNotFound();
-  const { navigate } = useRouter();
+  const { boot } = useSystem();
+  const router = useRouter();
+  const booting = React.useRef(false);
+
+  const powerOn = React.useCallback(() => {
+    if (booting.current) return;
+    booting.current = true;
+    boot();
+    if (isNotFound) void router.navigate({ to: "/" });
+  }, [boot, isNotFound, router]);
+
+  React.useEffect(() => {
+    if (!isNotFound) return;
+    const timeout = window.setTimeout(powerOn, RESTART_DELAY_MS);
+    return () => window.clearTimeout(timeout);
+  }, [isNotFound, powerOn]);
 
   return (
     <div
+      data-restarting={isNotFound ? "" : undefined}
+      style={
+        { "--power-restart-duration": `${RESTART_DELAY_MS}ms` } as React.CSSProperties
+      }
       className={cn(
         "power-button-chroma transition-transform duration-200 ease-out",
         "hover:drop-shadow-[0_0_12px_var(--chart-5)]",
@@ -47,15 +69,20 @@ export function PowerButton({
           "hover:scale-[1.2] active:scale-95",
           className,
         )}
-        onClick={(event) => {
-          onClick?.(event);
-          if (event.defaultPrevented) return;
-          if (isNotFound) navigate({ to: "/" });
-        }}
+        aria-label={isNotFound ? "Restart now" : "Power on"}
+        onClick={powerOn}
         {...props}
       >
         <Power className="size-22" />
       </Button>
+      {isNotFound && (
+        <span
+          role="status"
+          className="sr-only motion-reduce:not-sr-only motion-reduce:absolute motion-reduce:top-full motion-reduce:mt-4 motion-reduce:w-max motion-reduce:max-w-[80vw] motion-reduce:text-center motion-reduce:text-background dark:motion-reduce:text-foreground"
+        >
+          Restarting automatically in 10 seconds.
+        </span>
+      )}
     </div>
   );
 }
